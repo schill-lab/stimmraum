@@ -168,6 +168,12 @@ svg.chart{width:100%;height:auto;max-width:100%}
 .bar-fill{height:100%;width:0;background:var(--accent);transition:width .15s linear}
 .pl-controls{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:auto}
 .pl-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+.fb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.fb .btn{padding-inline:.3rem;font-size:1rem}
+.fb .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.fbrow{display:flex;flex-direction:column;gap:.35rem}
+.fbbar{display:flex;height:.7rem;border-radius:99px;overflow:hidden;background:var(--surface-2)}
+.fbbar .b{background:var(--ok)}.fbbar .g{background:var(--muted);opacity:.45}.fbbar .s{background:var(--danger)}
 @media (prefers-reduced-motion: reduce){
   .orb,.bar-fill,.toast{transition:none}
 }
@@ -188,9 +194,12 @@ svg.chart{width:100%;height:auto;max-width:100%}
   <div id="termin-banner"></div>
 
   <section class="card hero" aria-labelledby="h-hilfe">
-    <h2 id="h-hilfe">Hustenreiz oder Enge im Hals?</h2>
-    <p>Nicht räuspern, nicht gegen den Reiz anhusten. Die geführte Hilfe dauert etwa anderthalb Minuten und sagt dir Schritt für Schritt, was du tust.</p>
-    <button class="btn big" data-act="start-emergency" type="button">Hilfe starten</button>
+    <h2 id="h-hilfe">Was ist gerade los?</h2>
+    <p>Die Hilfe führt dich mit Ton und Stimme. Du musst nichts lesen.</p>
+    <div class="stack" style="gap:.6rem">
+      <button class="btn big" data-act="start-cough" type="button">Hustenreiz</button>
+      <button class="btn big" data-act="start-tight" type="button">Enge beim Atmen</button>
+    </div>
     <div id="help-emerg"></div>
   </section>
 
@@ -208,7 +217,7 @@ svg.chart{width:100%;height:auto;max-width:100%}
   </section>
 
   <section class="banner danger" aria-labelledby="h-112">
-    <p id="h-112"><strong class="d">Notruf 112</strong> bei starker Atemnot, die nicht nach wenigen Minuten nachlässt, bei bläulichen Lippen, Benommenheit oder Ohnmacht, bei Schwellung von Lippen, Zunge oder Gesicht und bei Schmerzen in der Brust.</p>
+    <p id="h-112"><strong class="d">Sofort 112</strong>, wenn sich die Atemnot anders oder stärker anfühlt als deine bekannten Anfälle. Ebenso bei blauen Lippen, Benommenheit oder Ohnmacht, bei Schwellung von Lippen, Zunge oder Gesicht und bei Schmerzen in der Brust. Warte dann nicht, bis eine Übung zu Ende ist.</p>
   </section>
 
   <section class="stack" aria-labelledby="h-heute">
@@ -282,6 +291,8 @@ svg.chart{width:100%;height:auto;max-width:100%}
   <section class="stack" aria-labelledby="h-ueber">
     <h2 id="h-ueber">Überblick, letzte 14 Tage</h2>
     <div id="diary-stats" class="stack"></div>
+    <h3>Was dir hilft</h3>
+    <div id="fb-stats" class="stack"></div>
     <div class="row">
       <button class="btn secondary" type="button" data-act="copy-summary">Zusammenfassung kopieren</button>
     </div>
@@ -343,11 +354,14 @@ svg.chart{width:100%;height:auto;max-width:100%}
   <header class="vh"><h1>Einstellungen</h1></header>
 
   <section class="card stack" aria-labelledby="h-ton">
-    <h2 id="h-ton">Töne und Vibration</h2>
+    <h2 id="h-ton">Töne, Stimme und Vibration</h2>
     <label class="check"><input type="checkbox" id="set-sound"><span>Töne bei Übungen</span></label>
     <div class="field"><label for="set-vol">Lautstärke</label><input type="range" id="set-vol" min="0.1" max="1" step="0.1" style="width:100%;accent-color:var(--accent);min-height:2.75rem"></div>
     <div class="row"><button class="btn secondary small" type="button" data-act="test-tone">Testton</button></div>
     <label class="check"><input type="checkbox" id="set-vib"><span>Vibration bei Wechsel (nicht auf jedem Gerät möglich)</span></label>
+    <label class="check"><input type="checkbox" id="set-voice"><span>Gesprochene Ansagen bei Übungen und Hilfe</span></label>
+    <div class="row"><button class="btn secondary small" type="button" data-act="test-voice">Ansage testen</button></div>
+    <p class="small muted" id="voice-status"></p>
   </section>
 
   <section class="card stack" aria-labelledby="h-text">
@@ -389,7 +403,7 @@ svg.chart{width:100%;height:auto;max-width:100%}
   <section class="card stack" aria-labelledby="h-info">
     <h2 id="h-info">Wichtig</h2>
     <p>Diese App begleitet die Wartezeit. Sie ist keine Therapie, stellt keine Diagnose und ersetzt keine Ärztin. Die Übungen sind verbreitete Standardübungen. Lass sie bei nächster Gelegenheit von Ärztin oder Therapeutin durchsehen.</p>
-    <p>Bei starker Atemnot, bläulichen Lippen oder Ohnmacht: <strong>112</strong>.</p>
+    <p><strong>Sofort 112</strong>, wenn sich die Atemnot anders oder stärker anfühlt als deine bekannten Anfälle, bei blauen Lippen, Benommenheit oder Ohnmacht. Was für dich ein „bekannter Anfall“ ist, klärst du am besten einmal mit deiner Ärztin.</p>
     <p class="small muted">Stand der Übungen: Dezember 2026. Grundlage sind Patienten-Merkblätter von Stimm- und Atemtherapie-Ambulanzen in Großbritannien und Kanada sowie Fachübersichten zu VCD und chronischem Husten. Die Studienlage ist insgesamt schwach: wenige kleine Studien, meist ohne Vergleichsgruppe. Diese Übungen gelten trotzdem als erste Wahl.</p>
     <div class="row"><button class="btn secondary small" type="button" data-act="show-intro">Einführung nochmal anzeigen</button></div>
   </section>
@@ -412,7 +426,7 @@ svg.chart{width:100%;height:auto;max-width:100%}
   <div class="pl-in">
     <div class="pl-top">
       <div><p class="pl-kicker" id="pl-kicker"></p><h2 id="pl-title"></h2></div>
-      <button class="btn secondary small" id="pl-sound" type="button" aria-pressed="true">Ton an</button>
+      <div class="row" style="flex-wrap:nowrap;gap:.4rem"><button class="btn secondary small" id="pl-voice" type="button" aria-pressed="true">Stimme an</button><button class="btn secondary small" id="pl-sound" type="button" aria-pressed="true">Ton an</button></div>
     </div>
     <div id="pl-run" class="stack" style="flex:1">
       <div class="orb-box" aria-hidden="true">
@@ -422,6 +436,7 @@ svg.chart{width:100%;height:auto;max-width:100%}
       </div>
       <p class="pl-phase" id="pl-phase" aria-live="polite"></p>
       <p class="pl-instr" id="pl-instr"></p>
+      <p class="small muted" id="pl-note" style="text-align:center">Die Zeiten sind nur ein Richtwert. Brauchst du Luft, atme einfach normal weiter.</p>
       <div><div class="bar-track" aria-hidden="true"><div class="bar-fill" id="pl-bar"></div></div>
       <div class="pl-meta"><span id="pl-pos"></span><span id="pl-left"></span></div></div>
       <div class="pl-controls">
@@ -429,6 +444,7 @@ svg.chart{width:100%;height:auto;max-width:100%}
         <button class="btn secondary" id="pl-next" type="button">Nächste Übung</button>
         <button class="btn secondary" id="pl-end" type="button">Beenden</button>
       </div>
+      <p class="small" id="pl-112" style="text-align:center" hidden><strong>Anders oder stärker als sonst? Sofort 112.</strong></p>
     </div>
     <div id="pl-done" class="stack" hidden></div>
   </div>
@@ -438,8 +454,8 @@ svg.chart{width:100%;height:auto;max-width:100%}
 <div id="intro" class="sheet" role="dialog" aria-modal="true" aria-labelledby="intro-t" hidden>
   <div class="sheet-in">
     <h2 id="intro-t">Willkommen bei Stimmraum</h2>
-    <p>Die App begleitet dich bei Stimmlippen-Dysfunktion (VCD), solange du auf einen Therapieplatz wartest. Du bekommst geführte Atem- und Stimmübungen mit Timer und Ton, ein Hustentagebuch und eine Liste für die Praxissuche.</p>
-    <div class="banner warn"><p><strong>Wichtig:</strong> Die App ersetzt weder Ärztin noch Therapie und stellt keine Diagnose. Bei starker Atemnot, bläulichen Lippen oder Ohnmacht rufst du die <strong>112</strong>.</p></div>
+    <p>Die App begleitet dich bei Stimmlippen-Dysfunktion (VCD), solange du auf einen Therapieplatz wartest. Du bekommst geführte Atem- und Stimmübungen mit Timer, Ton und gesprochenen Ansagen, ein Hustentagebuch und eine Liste für die Praxissuche.</p>
+    <div class="banner warn"><p><strong>Wichtig:</strong> Die App ersetzt weder Ärztin noch Therapie und stellt keine Diagnose. Fühlt sich die Atemnot anders oder stärker an als deine bekannten Anfälle, werden die Lippen blau oder wirst du benommen: sofort <strong>112</strong>.</p></div>
     <p>Deine Einträge bleiben auf diesem Gerät in diesem Browser. Unter „Mehr“ kannst du sie sichern.</p>
     <p class="muted small">Die Erklärungen sind am Anfang ausführlich und werden nach ein paar Durchgängen kürzer. Du kannst sie jederzeit ein- und ausblenden.</p>
     <button class="btn big" type="button" data-act="close-intro">Verstanden, los geht’s</button>
@@ -470,7 +486,7 @@ const RM=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduc
 
 /* ---------- Speicher ---------- */
 const KEY='ruhige-kehle-v1';
-const DEF={settings:{sound:true,vol:0.6,vib:false,scale:1,help:'auto',inS:4,outS:6,atemMin:3},help:{},counts:{},sessions:[],diary:[],practices:[],customTriggers:[],rezeptDate:'',introDone:false};
+const DEF={settings:{sound:true,voice:true,showAll:false,vol:0.6,vib:false,scale:1,help:'auto',inS:4,outS:6,atemMin:3},help:{},counts:{},sessions:[],diary:[],practices:[],customTriggers:[],rezeptDate:'',introDone:false};
 let storageFail=false;
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function load(){
@@ -537,6 +553,29 @@ function cue(kind){
   if(S.settings.vib){try{if(navigator.vibrate) navigator.vibrate(kind==='end'?[60,60,60]:25);}catch(e){}}
 }
 
+/* ---------- Stimme ---------- */
+let VOICE=null;
+const canSpeak=()=>('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
+function pickVoice(){
+  try{
+    const vs=speechSynthesis.getVoices()||[];
+    const de=vs.filter(v=>/^de([-_]|$)/i.test(v.lang||''));
+    VOICE=de.find(v=>v.localService&&/google/i.test(v.name))||de.find(v=>v.localService)||de.find(v=>/google/i.test(v.name))||de[0]||null;
+  }catch(e){VOICE=null;}
+}
+if(canSpeak()){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',()=>{pickVoice();try{if(current==='mehr') renderMehr();}catch(x){}});}catch(e){}}
+function speak(text,force){
+  if(!text||!canSpeak()||(!S.settings.voice&&!force)) return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang=VOICE?VOICE.lang:'de-DE'; if(VOICE) u.voice=VOICE;
+    u.rate=0.92; u.volume=Math.min(1,Math.max(.3,S.settings.vol+.3));
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function hush(){try{if(canSpeak()) speechSynthesis.cancel();}catch(e){}}
+
 /* ---------- Erklärungstexte ein-/ausblenden ---------- */
 function helpState(id){
   const m=S.settings.help;
@@ -568,7 +607,7 @@ function breath(inS,outS,minutes,t){
 }
 function rounds(n,mk){const a=[];for(let i=1;i<=n;i++){mk(i,n).forEach(p=>{p.n=i;p.of=n;a.push(p);});}return a;}
 
-const outR=()=>Math.min(10,Math.max(6,S.settings.outS+2));
+const outR=()=>Math.min(8,Math.max(4,S.settings.outS));
 const EX={
   rettung:{
     name:'Sniff-Technik üben',
@@ -590,7 +629,7 @@ const EX={
       out:'Lang und gleichmäßig durch die locker gespitzten Lippen ausatmen, wie durch einen Strohhalm.'}),
     why:'Bei einer Stimmlippen-Dysfunktion schließen sich die Stimmlippen beim Atmen oder Husten zu eng. Das fühlt sich wie Enge im Hals an und verstärkt oft den Hustenreiz. Langsames Atmen mit längerer Ausatmung hilft, den Kehlkopf zu entspannen und die Stimmlippen offen zu halten.',
     how:['Setz dich aufrecht hin, die Füße stehen am Boden, die Schultern sinken.','Der Kiefer ist locker. Die Zähne berühren sich nicht, die Zunge liegt hinter den unteren Zähnen.','Einatmen: leise durch die Nase, ohne zu ziehen. Der Bauch darf sich sanft wölben.','Ausatmen: lang und gleichmäßig durch die locker gespitzten Lippen.','Nichts pressen. Wird dir schwindlig, atme normal und mach eine kurze Pause.'],
-    tip:'Die Ausatmung ist länger als die Einatmung. Der Hals bleibt dabei weich wie bei einem Seufzer. Ist die Nase verstopft, atme leise durch den Mund ein.'
+    tip:'Atme klein und angenehm, nicht besonders tief. Große Atemzüge können selbst reizen. Die Zeiten sind nur ein Richtwert: Brauchst du Luft, atme einfach normal weiter.'
   },
   flanke:{
     name:'Atmen in Bauch und Flanken',
@@ -655,8 +694,22 @@ const EX={
     tip:'Es muss nicht sofort klappen. Mit etwas Übung wird es gleichmäßig.'
   }
 };
-const EX_ORDER=['rettung','atem','flanke','lockern','strohhalm','summen','lippen'];
+EX.werkzeug={
+  name:'Werkzeuge gegen Hustenreiz üben',
+  build:()=>[ph('prep','Ankommen','Du übst jetzt die Handgriffe, die den Husten ersetzen. Geübt kannst du sie abrufen, sobald es kratzt.',8,{say:'Werkzeuge gegen Hustenreiz.'})]
+    .concat(rounds(3,()=>[
+      ph('do','Kräftig schlucken','Einmal kräftig schlucken, auch ohne Wasser.',5,{say:'Kräftig schlucken.'}),
+      ph('do','Zunge an den Gaumen','Die Zunge fest gegen den Gaumen drücken und bis fünf zählen.',6,{say:'Zunge an den Gaumen drücken.'}),
+      ph('do','Schlucken','Jetzt schlucken und die Zunge wieder locker lassen.',4,{say:'Und schlucken.'}),
+      ph('rest','Durch die Nase atmen','Mund zu, leise und klein durch die Nase atmen.',10,{say:'Mund zu. Leise durch die Nase atmen.'})
+    ])),
+  why:'Diese Handgriffe ersetzen den Husten, wenn es im Hals kratzt. Schlucken und der Druck der Zunge gegen den Gaumen unterbrechen den Hustenreiz, das ruhige Atmen durch die Nase beruhigt den Kehlkopf. In ruhigen Momenten geübt, sind sie im richtigen Moment schneller abrufbar.',
+  how:['Kräftig schlucken, auch ohne Wasser.','Die Zunge fest gegen den Gaumen drücken, bis fünf zählen, dann schlucken.','Danach mit geschlossenem Mund leise durch die Nase atmen.'],
+  tip:'Ein Schluck Wasser zwischendurch ist erlaubt und hilft oft zusätzlich.'
+};
+const EX_ORDER=['rettung','werkzeug','atem','flanke','lockern','strohhalm','summen','lippen'];
 const PROGRAMS=[
+  {id:'einstieg',name:'Einstieg',items:[['rettung'],['werkzeug']]},
   {id:'kurz',name:'Kurz am Morgen',items:[['rettung'],['atem',2],['summen']]},
   {id:'abend',name:'Ruhig am Abend',items:[['lockern'],['rettung'],['strohhalm'],['lippen']]},
   {id:'voll',name:'Vollprogramm',items:[['lockern'],['rettung'],['flanke'],['atem',3],['strohhalm'],['summen'],['lippen']]}
@@ -672,18 +725,24 @@ function buildProgram(items){
 const sumSec=a=>a.reduce((x,p)=>x+p.sec,0);
 const minText=sec=>'etwa '+Math.max(1,Math.round(sec/60))+' Min.';
 
-function emergencyPhases(){
-  const a=[
-    ph('prep','Hand vor den Mund, schlucken','Leg eine Hand locker vor den Mund. Schluck einmal kräftig oder nimm einen kleinen Schluck Wasser. Nicht räuspern.',8),
-    ph('prep','Kurz innehalten','Halte die Luft zwei, drei Sekunden locker an, ohne zu pressen. Du musst jetzt nicht husten.',4)
-  ];
+function emTag(a,name){a.forEach(p=>{p.exId='emerg';p.exName=name;p.exIdx=0;p.exTotal=1;p.always=true;});return a;}
+function coughPhases(){
+  return emTag([
+    ph('prep','Hand vor den Mund, schlucken','Hand locker vor den Mund. Einmal kräftig schlucken oder ein kleiner Schluck Wasser. Nicht räuspern.',7,{say:'Hand vor den Mund. Schlucken.'}),
+    ph('prep','Kurz innehalten','Zwei, drei Sekunden locker die Luft anhalten, ohne zu pressen. Du musst jetzt nicht husten.',4,{say:'Kurz innehalten.'}),
+    ph('rest','Durch die Nase atmen','Mund zu. Klein, leise und langsam durch die Nase atmen, in deinem eigenen Tempo.',25,{say:'Mund zu. Leise durch die Nase atmen.'}),
+    ph('do','Kratzt es noch?','Kommt der Reiz zurück: die Zunge fest an den Gaumen drücken, bis fünf zählen, dann schlucken.',8,{say:'Kratzt es noch? Zunge an den Gaumen, dann schlucken.'}),
+    ph('rest','Ruhig weiteratmen','Weiter leise durch die Nase atmen. Muss es doch raus: ein kurzer, leiser Luftstoß statt Husten, danach schlucken.',20,{say:'Weiter ruhig durch die Nase.'})
+  ],'Hustenreiz');
+}
+function tightPhases(){
+  const a=[];
   for(let i=1;i<=6;i++){
-    a.push(ph('in','Schnüffeln','Zwei kurze, leise Schnüffler durch die Nase, wie an einer Blume. Ist die Nase zu, kurz durch den Mund einatmen.',2,{n:i,of:6}));
-    a.push(ph('out','Lang ausatmen','Weich ausatmen auf „sss“, „sch“ oder „fff“ oder durch locker gespitzte Lippen. Der Hals bleibt locker.',outR(),{n:i,of:6}));
+    a.push(ph('in','Schnüffeln','Zwei kurze, leise Schnüffler durch die Nase. Ist die Nase zu, kurz durch den Mund.',2,{n:i,of:6,say:'Schnüffeln.'}));
+    a.push(ph('out','Weich ausatmen','Auf „sss“ oder durch gespitzte Lippen ausatmen. Nur so lange, wie es leicht geht.',5,{n:i,of:6,say:'Langsam aus.'}));
   }
-  a.push(ph('rest','Ruhig weiteratmen','Mund zu, leise und flach durch die Nase atmen. Kommt der Reiz zurück, schluck und schnüffle wieder.',20));
-  a.forEach(p=>{p.exId='emerg';p.exName='Hustenreiz-Hilfe';p.exIdx=0;p.exTotal=1;});
-  return a;
+  a.push(ph('rest','Ruhig weiteratmen','Leise durch die Nase, in deinem Tempo. Wird es wieder eng: weiter schnüffeln und weich ausatmen.',20,{say:'Gut. Jetzt ruhig durch die Nase weiteratmen.'}));
+  return emTag(a,'Enge beim Atmen');
 }
 
 /* ---------- Player ---------- */
@@ -702,7 +761,11 @@ function openPlayer(phases,meta){
   $('player').hidden=false;$('pl-done').hidden=true;$('pl-run').hidden=false;
   $('pl-title').textContent=meta.title;
   $('pl-pause').textContent='Pause';
-  $('pl-next').hidden=!(phases.length&&phases[0].exTotal>1);
+  const em=meta.mode==='emergency';
+  $('pl-next').hidden=!(em||(phases.length&&phases[0].exTotal>1));
+  $('pl-next').textContent=em?'Weiter':'Nächste Übung';
+  $('pl-112').hidden=!em;
+  P.lastSes=null;
   syncSoundBtn();
   document.body.style.overflow='hidden';
   lockOn();
@@ -717,7 +780,10 @@ function phaseStart(sound){
   let lab=p.label; if(p.of&&p.of>1&&(p.kind==='in'||p.kind==='out')) lab+=' ('+p.n+' von '+p.of+')';
   $('pl-phase').textContent=lab; $('pl-instr').textContent=p.instr;
   $('pl-kicker').textContent=(p.exTotal>1?'Übung '+(p.exIdx+1)+' von '+p.exTotal+': ':'')+p.exName;
-  if(sound) cue(p.kind);
+  if(sound){
+    cue(p.kind);
+    if(p.always||!p.n||p.n<=3||!(p.kind==='in'||p.kind==='out')){const t=p.say||p.label;setTimeout(()=>{if(P.on&&!P.fin&&P.ph[P.i]===p) speak(t);},180);}
+  }
 }
 function markDone(i){
   const p=P.ph[i], nx=P.ph[i+1];
@@ -755,41 +821,40 @@ function finish(){
   const secDone=P.total;
   if(P.mode==='emergency'){bump('emerg');bump('tools');}
   else{P.exDone.forEach(id=>bump(id));}
-  S.sessions.push({ts:Date.now(),ex:P.exDone.slice(),sec:Math.round(secDone),mode:P.mode});
+  P.lastSes={ts:Date.now(),ex:P.exDone.slice(),sec:Math.round(secDone),mode:P.mode,title:P.title};
+  S.sessions.push(P.lastSes);
   if(S.sessions.length>400) S.sessions=S.sessions.slice(-400);
   save();
+  setTimeout(()=>speak('Geschafft. Wie geht es deinem Hals jetzt?'),900);
   $('pl-run').hidden=true;
   const d=$('pl-done');d.hidden=false;
-  if(P.mode==='emergency'){
-    d.innerHTML='<h2>Geschafft</h2><p>Wie fühlt sich dein Hals jetzt an?</p>'+
-      '<div class="stack"><button class="btn big" type="button" data-act="em-better">Besser</button>'+
-      '<button class="btn secondary big" type="button" data-act="em-worse">Noch nicht besser</button></div>'+
-      '<div id="em-more"></div>'+
-      '<button class="link" type="button" data-act="em-diary">Im Tagebuch notieren</button>';
-  }else{
-    d.innerHTML='<h2>Geschafft</h2><p>'+P.exDone.length+' '+(P.exDone.length===1?'Übung':'Übungen')+' in '+Math.max(1,Math.round(secDone/60))+' Minuten. Trink gern einen Schluck Wasser.</p>'+
-      '<div class="stack"><button class="btn big" type="button" data-act="pl-close">Schließen</button>'+
-      '<button class="btn secondary big" type="button" data-act="em-diary">Im Tagebuch notieren</button></div>';
-  }
+  d.innerHTML='<h2>Geschafft</h2><p>Wie geht es deinem Hals jetzt?</p>'+
+    '<div class="fb" role="group" aria-label="Wie geht es deinem Hals jetzt">'+
+    [['besser','Besser'],['gleich','Unverändert'],['schlechter','Schlechter']].map(x=>'<button class="btn secondary big" type="button" data-act="fb" data-v="'+x[0]+'" aria-pressed="false">'+x[1]+'</button>').join('')+
+    '</div><div id="em-more"></div>'+
+    '<div class="stack"><button class="btn secondary" type="button" data-act="pl-close">Schließen</button>'+
+    '<button class="link" type="button" data-act="em-diary">'+(P.mode==='emergency'?'Anfall im Tagebuch notieren':'Im Tagebuch notieren')+'</button></div>';
   const b=d.querySelector('.btn');if(b) b.focus();
 }
 function closePlayer(){
-  clearInterval(P.tm);P.on=false;P.run=false;lockOff();
+  clearInterval(P.tm);P.on=false;P.run=false;lockOff();hush();
   $('player').hidden=true;document.body.style.overflow='';
   try{if(P.focus&&P.focus.focus) P.focus.focus();}catch(e){}
   renderCurrent();
 }
 function syncSoundBtn(){
   const b=$('pl-sound');b.setAttribute('aria-pressed',String(!!S.settings.sound));b.textContent=S.settings.sound?'Ton an':'Ton aus';
+  const v=$('pl-voice');v.hidden=!canSpeak();v.setAttribute('aria-pressed',String(!!S.settings.voice));v.textContent=S.settings.voice?'Stimme an':'Stimme aus';
 }
 $('pl-pause').addEventListener('click',()=>{
   if(P.fin) return;
-  P.run=!P.run;P.last=performance.now();
+  P.run=!P.run;P.last=performance.now();if(!P.run) hush();
   $('pl-pause').textContent=P.run?'Pause':'Weiter';
   if(P.run) audio();
 });
 $('pl-next').addEventListener('click',()=>{
   if(P.fin||!P.ph[P.i]) return;
+  if(P.mode==='emergency'){markDone(P.i);P.i++;P.el=0;if(P.i>=P.ph.length){finish();return;}phaseStart(true);draw();return;}
   const cur=P.ph[P.i].exIdx; let j=P.i;
   while(j<P.ph.length&&P.ph[j].exIdx===cur) j++;
   if(j>=P.ph.length){finish();return;}
@@ -797,6 +862,7 @@ $('pl-next').addEventListener('click',()=>{
 });
 $('pl-end').addEventListener('click',closePlayer);
 $('pl-sound').addEventListener('click',()=>{S.settings.sound=!S.settings.sound;save();syncSoundBtn();if(S.settings.sound) audio();});
+$('pl-voice').addEventListener('click',()=>{S.settings.voice=!S.settings.voice;save();syncSoundBtn();if(!S.settings.voice) hush(); else {const p=P.ph[P.i];if(p&&!P.fin) speak(p.say||p.label);}});
 
 /* ---------- Navigation ---------- */
 const VIEWS=['jetzt','ueben','tagebuch','praxis','mehr'];
@@ -826,21 +892,24 @@ function weekDots(){
   }
   return out.join('');
 }
+function practiceDays(){const s=new Set();S.sessions.forEach(x=>{if(x.mode!=='emergency') s.add(isoDay(new Date(x.ts)));});return s.size;}
 function progButtons(){
-  return PROGRAMS.map(p=>{
+  const beginner=practiceDays()<7&&!S.settings.showAll;
+  const list=beginner?PROGRAMS.filter(p=>p.id==='einstieg'):PROGRAMS;
+  return list.map(p=>{
     const sec=sumSec(buildProgram(p.items));
     return '<button class="btn secondary" type="button" data-act="start-prog" data-id="'+p.id+'" style="text-align:left;display:flex;justify-content:space-between;gap:1rem"><span>'+esc(p.name)+'</span><span>'+minText(sec)+'</span></button>';
-  }).join('');
+  }).join('')+(beginner?'<p class="small muted">Für die ersten Tage reicht der Einstieg: Sniff-Technik und Werkzeuge gegen Hustenreiz. Nach sieben Übungstagen erscheinen hier auch die anderen Programme. Unter „Üben“ findest du sie schon jetzt.</p><button class="link" type="button" data-act="show-all">Alle Programme hier zeigen</button>':'');
 }
 function renderJetzt(){
   $('today-line').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
   const t=S.practices.find(p=>p.status==='termin');
   $('termin-banner').innerHTML=t?'<div class="banner ok"><p><strong>Du hast einen Termin bei '+esc(t.name)+'.</strong> Bring die Zusammenfassung aus dem Tagebuch mit und frag, welche Übungen aus dieser App zur Therapie passen. Die App ergänzt die Therapie, sie ersetzt sie nicht.</p></div>':'';
-  $('help-emerg').innerHTML=helpBlock('emerg','Was dabei passiert',
-    '<p>Bei einem Anfall schließen sich die Stimmlippen zu eng. Husten und Räuspern schlagen sie hart aneinander und reizen sie weiter. Die Hilfe unterbricht diesen Kreislauf.</p>'+
-    '<ol><li>Hand vor den Mund und kräftig schlucken oder ein Schluck Wasser. Nicht räuspern.</li><li>Zwei kurze Schnüffler durch die Nase. Beim Schnüffeln öffnen sich die Stimmlippen weit.</li><li>Lang ausatmen auf „sss“, „sch“, „fff“ oder durch gespitzte Lippen.</li><li>Danach mit geschlossenem Mund leise durch die Nase weiteratmen.</li></ol>'+
-    '<p>Diese Technik heißt in der Therapie oft „Sniff-Technik“. Sie wirkt im Anfall am besten, wenn du sie vorher in ruhigen Momenten geübt hast. Deshalb steckt sie jetzt in allen Übungsprogrammen.</p>'+
-    '<p class="tip">Lässt der Anfall nicht nach, wiederhole die Hilfe einmal. Wird es schlimmer: 112.</p>');
+  $('help-emerg').innerHTML=helpBlock('emerg','Welcher Knopf wann',
+    '<p><strong>Hustenreiz:</strong> Es kratzt oder kitzelt, der Husten will los. Die Hilfe führt dich durch Schlucken, kurzes Innehalten und leises Atmen durch die Nase.</p>'+
+    '<p><strong>Enge beim Atmen:</strong> Der Hals fühlt sich zu, das Einatmen fällt schwer. Die Hilfe geht sofort in die Sniff-Technik: zwei kurze Schnüffler, dann weich ausatmen. Kein Luftanhalten.</p>'+
+    '<p>Beim Schnüffeln öffnen sich die Stimmlippen weit. Die Technik wirkt im Anfall am besten, wenn du sie vorher in ruhigen Momenten geübt hast. Darum gehört sie zum Einstieg.</p>'+
+    '<p class="tip">Mit „Weiter“ bestimmst du selbst das Tempo. Fühlt es sich anders oder stärker an als sonst: sofort 112.</p>');
   $('help-tools').innerHTML=helpBlock('tools','Warum das hilft',
     '<p>Jeder Hustenstoß schlägt die Stimmlippen aneinander. Das reizt sie und löst den nächsten Husten aus. Die Werkzeuge ersetzen den Husten durch etwas Harmloses. Je konsequenter du das machst, desto schwächer wird der Hustenreiz. Das dauert meist einige Wochen.</p>'+
     '<p class="tip">Nur für trockenen, kratzenden Reizhusten. Löst sich Schleim, darfst du abhusten.</p>');
@@ -862,7 +931,7 @@ function renderUeben(){
     const e=EX[id];const sec=sumSec(e.build({}));
     let rhythm='';
     if(id==='atem'){
-      rhythm='<div class="rhythm" role="group" aria-label="Atemrhythmus">'+
+      rhythm='<div class="rhythm" role="group" aria-label="Atemrhythmus, nur ein Richtwert"><span class="small muted" style="flex-basis:100%">Richtwert, kein Muss</span>'+
         '<span class="step">Ein <button type="button" data-act="rh" data-k="inS" data-d="-1" aria-label="Einatmen kürzer">−</button><b>'+S.settings.inS+' s</b><button type="button" data-act="rh" data-k="inS" data-d="1" aria-label="Einatmen länger">+</button></span>'+
         '<span class="step">Aus <button type="button" data-act="rh" data-k="outS" data-d="-1" aria-label="Ausatmen kürzer">−</button><b>'+S.settings.outS+' s</b><button type="button" data-act="rh" data-k="outS" data-d="1" aria-label="Ausatmen länger">+</button></span>'+
         '<span class="chips">'+[2,3,5].map(m=>'<button type="button" class="chip" data-act="atem-min" data-v="'+m+'" aria-pressed="'+(S.settings.atemMin===m)+'">'+m+' Min.</button>').join('')+'</span></div>';
@@ -914,6 +983,21 @@ function renderStats(){
   $('diary-stats').innerHTML='<div class="stats"><div class="stat"><b>'+E.length+'</b><span class="muted">Einträge</span></div><div class="stat"><b>'+avg+'</b><span class="muted">mittlere Stärke</span></div><div class="stat"><b>'+insp+'</b><span class="muted">mit erschwertem Einatmen</span></div></div>'+
     chartHTML()+'<p><strong>Häufigste Auslöser:</strong> '+esc(trig)+'</p><p><strong>Hilft am häufigsten:</strong> '+esc(help)+'</p>';
 }
+function fbAgg(){
+  const m={};
+  S.sessions.forEach(s=>{if(!s.fb) return;const k=s.title||'Übung';const o=m[k]||(m[k]={besser:0,gleich:0,schlechter:0,n:0});o[s.fb]++;o.n++;});
+  return Object.keys(m).map(k=>[k,m[k]]).sort((a,b)=>b[1].n-a[1].n);
+}
+function renderFb(){
+  const L=fbAgg();
+  if(!L.length){$('fb-stats').innerHTML='<p class="muted">Nach jeder Übung und jeder Hilfe fragt die App, ob es dir danach besser, gleich oder schlechter geht. Hier siehst du dann, was bei dir wirkt.</p>';return;}
+  $('fb-stats').innerHTML=L.map(([k,o])=>{
+    const w=x=>(o[x]/o.n*100).toFixed(1);
+    return '<div class="fbrow"><div class="row sb"><strong>'+esc(k)+'</strong><span class="small muted">'+o.n+'× bewertet</span></div>'+
+      '<div class="fbbar" role="img" aria-label="'+esc(k)+': '+o.besser+' besser, '+o.gleich+' unverändert, '+o.schlechter+' schlechter"><span class="b" style="width:'+w('besser')+'%"></span><span class="g" style="width:'+w('gleich')+'%"></span><span class="s" style="width:'+w('schlechter')+'%"></span></div>'+
+      '<p class="small muted">'+o.besser+' besser · '+o.gleich+' unverändert · '+o.schlechter+' schlechter</p></div>';
+  }).join('');
+}
 let delArm=null;
 function renderDiaryList(){
   const L=S.diary.slice().sort((a,b)=>b.ts-a.ts).slice(0,40);
@@ -935,7 +1019,7 @@ function renderDiary(){
     '<p>Trag einen Anfall am besten direkt danach ein. Stärke und Auslöser reichen, alles andere ist optional. Nach ein bis zwei Wochen zeigt der Überblick Muster, die Ärztin und Therapeutin sehr helfen.</p>'+
     '<p class="tip">Kreuze „Einatmen war schwer oder pfeifend“ an, wenn das Einatmen das Problem war. Das ist für die Abklärung wichtig.</p>');
   if(!F.dirty) $('f-when').value=toLocalInput(new Date());
-  renderFormChips();renderStats();renderDiaryList();
+  renderFormChips();renderStats();renderFb();renderDiaryList();
 }
 function saveEntry(){
   if(!F.sev){toast('Bitte wähle zuerst die Stärke.');$('sev-chips').querySelector('button').focus();return;}
@@ -957,7 +1041,7 @@ function summaryText(){
   const help=fm(countBy([].concat.apply([],E.map(e=>e.helped)).filter(x=>x!=='Nichts')));
   const insp=E.filter(e=>e.insp).length;
   const last=E.slice().sort((a,b)=>b.ts-a.ts).slice(0,10).map(e=>'- '+fmtTs(e.ts)+', Stärke '+e.sev+(e.dur?', '+durLabel(e.dur):'')+(e.insp?', Einatmen erschwert':'')+(e.note?', '+e.note:'')).join('\n');
-  return head+'\nEinträge: '+E.length+'\nMittlere Stärke (1 bis 5): '+avg+'\nEinatmen erschwert oder pfeifend: '+insp+'×\nHäufigste Auslöser: '+trig+'\nHilft am häufigsten: '+help+'\n\nLetzte Einträge:\n'+last;
+  return head+'\nEinträge: '+E.length+'\nMittlere Stärke (1 bis 5): '+avg+'\nEinatmen erschwert oder pfeifend: '+insp+'×\nHäufigste Auslöser: '+trig+'\nHilft am häufigsten: '+help+'\n\nLetzte Einträge:\n'+last+(fbAgg().length?'\n\nWirkung der Übungen und Hilfen (eigene Einschätzung):\n'+fbAgg().map(([k,o])=>'- '+k+': '+o.besser+'× besser, '+o.gleich+'× unverändert, '+o.schlechter+'× schlechter').join('\n'):'');
 }
 
 /* ---------- Praxis ---------- */
@@ -1019,6 +1103,8 @@ function renderMehr(){
   $('set-sound').checked=!!S.settings.sound;
   $('set-vol').value=S.settings.vol;
   $('set-vib').checked=!!S.settings.vib;
+  $('set-voice').checked=!!S.settings.voice;
+  $('voice-status').textContent=!canSpeak()?'Dieser Browser kann keine Ansagen sprechen. Die Töne funktionieren trotzdem.':VOICE?'Stimme: '+VOICE.name+(VOICE.localService?' (funktioniert auch offline)':' (braucht eventuell Internet)'):'Keine deutsche Stimme gefunden. Prüfe in den Android-Einstellungen unter „Sprachausgabe“, ob Deutsch installiert ist.';
   document.querySelectorAll('input[name=help]').forEach(r=>{r.checked=r.value===S.settings.help;});
   $('scale-chips').innerHTML=[[1,'Normal'],[1.15,'Groß'],[1.3,'Sehr groß']].map(s=>'<button type="button" class="chip" data-act="scale" data-v="'+s[0]+'" aria-pressed="'+(S.settings.scale===s[0])+'">'+s[1]+'</button>').join('');
   const w=$('storage-warn');
@@ -1049,7 +1135,21 @@ function copyText(text,title){
 
 /* ---------- Aktionen ---------- */
 const A={
-  'start-emergency':()=>openPlayer(emergencyPhases(),{mode:'emergency',title:'Hustenreiz-Hilfe'}),
+  'start-cough':()=>openPlayer(coughPhases(),{mode:'emergency',kind:'cough',title:'Hustenreiz'}),
+  'start-tight':()=>openPlayer(tightPhases(),{mode:'emergency',kind:'tight',title:'Enge beim Atmen'}),
+  'show-all':()=>{S.settings.showAll=true;save();renderJetzt();},
+  'test-voice':()=>{if(!canSpeak()){toast('Dieser Browser kann keine Ansagen sprechen.');return;}speak('Schnüffeln. Und langsam aus.',true);},
+  'fb':b=>{
+    const v=b.dataset.v;if(P.lastSes){P.lastSes.fb=v;save();}
+    document.querySelectorAll('[data-act="fb"]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    const more=$('em-more');
+    if(P.mode==='emergency'&&v!=='besser'){
+      more.innerHTML='<div class="banner warn stack"><p>Wiederhole die Hilfe einmal in Ruhe. Räuspern und Husten machen es meist schlimmer.</p><p><strong>Fühlt es sich anders oder stärker an als sonst, oder wirst du benommen: sofort 112.</strong></p><button class="btn" type="button" data-act="em-again">Nochmal starten</button></div>';
+      speak('Nochmal in Ruhe. Wenn es anders ist als sonst, ruf die eins eins zwei.');
+    }else if(P.mode!=='emergency'&&v==='schlechter'){
+      more.innerHTML='<div class="banner warn"><p>Notiert. Wird es bei dieser Übung öfter schlechter, lass sie vorerst weg und sprich sie bei Ärztin oder Therapeutin an.</p></div>';
+    }else{more.innerHTML='<p class="muted">Notiert. Danke.</p>';}
+  },
   'start-ex':b=>{const id=b.dataset.id;openPlayer(buildProgram([[id]]),{mode:'program',title:EX[id].name});},
   'start-prog':b=>{const p=PROGRAMS.find(x=>x.id===b.dataset.id);openPlayer(buildProgram(p.items),{mode:'program',title:p.name});},
   'help':b=>{S.help[b.dataset.id]=b.dataset.v;save();renderCurrent();},
@@ -1118,10 +1218,10 @@ const A={
   'em-worse':()=>{
     $('em-more').innerHTML='<div class="banner warn stack"><p>Wiederhole die Hilfe einmal in Ruhe. Räuspern und Husten verschlimmern es meist.</p><p><strong>Wird die Atemnot stärker, bleibt sie bestehen oder wirst du benommen, ruf die 112.</strong></p><button class="btn" type="button" data-act="em-again">Nochmal starten</button></div>';
   },
-  'em-again':()=>{closePlayer();openPlayer(emergencyPhases(),{mode:'emergency',title:'Hustenreiz-Hilfe'});},
+  'em-again':()=>{const m=P.meta;closePlayer();openPlayer(m&&m.kind==='tight'?tightPhases():coughPhases(),m||{mode:'emergency',kind:'cough',title:'Hustenreiz'});},
   'em-diary':()=>{
     closePlayer();
-    F={sev:0,dur:'',trig:[],helped:['Sniff-Technik'],dirty:false};
+    F={sev:0,dur:'',trig:[],helped:[P.meta&&P.meta.kind==='cough'?'Wasser, Schlucken':'Sniff-Technik'],dirty:false};
     if(location.hash==='#tagebuch') renderCurrent(); else location.hash='#tagebuch';
   }
 };
@@ -1133,6 +1233,7 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='set-sound'){S.settings.sound=t.checked;save();}
   else if(t.id==='set-vol'){S.settings.vol=Number(t.value);save();}
+  else if(t.id==='set-voice'){S.settings.voice=t.checked;save();if(t.checked) speak('Ansagen sind an.');}
   else if(t.id==='set-vib'){S.settings.vib=t.checked;save();if(t.checked){try{navigator.vibrate&&navigator.vibrate(40);}catch(x){}}}
   else if(t.name==='help'){S.settings.help=t.value;save();}
   else if(t.id==='rez-date'){S.rezeptDate=t.value;save();renderRezept();}

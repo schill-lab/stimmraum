@@ -1,5 +1,5 @@
 // Stimmraum – Offline-Speicher. Bei jedem Update VERSION erhöhen.
-const VERSION = 'stimmraum-2026-12-18';
+const VERSION = 'stimmraum-2026-12-18b';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
