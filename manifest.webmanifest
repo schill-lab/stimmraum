@@ -1,0 +1,17 @@
+{
+  "name": "Stimmraum",
+  "short_name": "Stimmraum",
+  "description": "Hustenreiz-Hilfe, Atem- und Stimmübungen, Hustentagebuch und Praxissuche bei Stimmlippen-Dysfunktion.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EBF2F2",
+  "theme_color": "#0D6A70",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

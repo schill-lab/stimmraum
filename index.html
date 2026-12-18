@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D6A70">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stimmraum">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<title>Stimmraum</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Übungs-App für die Wartezeit auf Stimmtherapie bei Stimmlippen-Dysfunktion (VCD) und Reizhusten. Geführte Rettungsatmung mit Timer, Atemkreis und Tönen, Werkzeuge gegen Hustenreiz, Atem- und Stimmübungen, Hustentagebuch mit Überblick und eine Liste für die Suche nach einem Therapieplatz. Ruhiges petrolgrünes Design, für das Handy gemacht.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+/* Layout: eine ruhige Spalte (max. 40rem), feste Tab-Leiste unten, Übungs-Player als Vollbild-Ebene.
+   Farbe: kühles Nebelgrau-Grün mit tiefem Petrol als einziger Akzent. Mut nur im Atem-Orb. */
+:root{
+  --font-display:'Young Serif',Georgia,'Times New Roman',serif;
+  --font-body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --scale:1;
+  --bg:#EBF2F2; --surface:#F7FAFA; --surface-2:#DEEBEB; --ink:#11292F; --muted:#48616A; --line:#C3D6D7;
+  --accent:#0D6A70; --accent-ink:#FFFFFF; --accent-soft:#D0E9EA;
+  --warn-bg:#FFF0CF; --warn-ink:#5E3B00;
+  --danger:#B3261E; --danger-soft:#FBE3E0;
+  --ok:#1B7048; --ok-soft:#DAF0E3;
+  --orb-1:#9AD8DA; --orb-2:#3C979D; --orb-ink:#06282B;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C181B; --surface:#132428; --surface-2:#1B3238; --ink:#E3EFF0; --muted:#9DB6BB; --line:#2A474D;
+    --accent:#6CCBCF; --accent-ink:#062326; --accent-soft:#17383C;
+    --warn-bg:#3A2D10; --warn-ink:#F3D58F;
+    --danger:#FF8F86; --danger-soft:#3C1C1A;
+    --ok:#7FD6A6; --ok-soft:#173326;
+    --orb-1:#2E7F85; --orb-2:#164A50; --orb-ink:#E6F6F6;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C181B; --surface:#132428; --surface-2:#1B3238; --ink:#E3EFF0; --muted:#9DB6BB; --line:#2A474D;
+  --accent:#6CCBCF; --accent-ink:#062326; --accent-soft:#17383C;
+  --warn-bg:#3A2D10; --warn-ink:#F3D58F;
+  --danger:#FF8F86; --danger-soft:#3C1C1A;
+  --ok:#7FD6A6; --ok-soft:#173326;
+  --orb-1:#2E7F85; --orb-2:#164A50; --orb-ink:#E6F6F6;
+  color-scheme:dark;
+}
+html{font-size:calc(100% * var(--scale))}
+*{box-sizing:border-box}
+body{
+  font:400 1.0625rem/1.55 var(--font-body);
+  background:var(--bg); color:var(--ink);
+  padding-block:1rem 7rem;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:40rem;margin:0 auto}
+h1,h2,h3{font-family:var(--font-display);font-weight:400;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:2rem}
+h2{font-size:1.35rem}
+h3{font-size:1.15rem}
+p{margin:0}
+.stack{display:flex;flex-direction:column;gap:1rem}
+.stack-lg{display:flex;flex-direction:column;gap:1.5rem}
+.eyebrow{font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);max-width:34rem}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.vh{display:flex;flex-direction:column;gap:.4rem;padding-block:.5rem 1rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:1.1rem}
+.card.hero{background:var(--accent-soft);border-color:transparent;display:flex;flex-direction:column;gap:.9rem}
+.banner{border-radius:.9rem;padding:.9rem 1rem}
+.banner.ok{background:var(--ok-soft);color:var(--ink);border:1px solid var(--ok)}
+.banner.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.banner.danger{background:var(--danger-soft);color:var(--ink);border:1px solid var(--danger)}
+.banner strong.d{color:var(--danger)}
+button{font:inherit;color:inherit}
+.btn{font-weight:700;min-height:3rem;padding:.6rem 1.1rem;border-radius:.8rem;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.btn.secondary{background:transparent;color:var(--accent)}
+.btn.big{min-height:3.6rem;font-size:1.2rem;width:100%}
+.btn.small{min-height:2.75rem;font-size:.95rem;padding:.4rem .9rem}
+.btn:disabled{opacity:.5;cursor:default}
+.link{background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;padding:.5rem 0;min-height:2.75rem;text-align:left}
+.link.d{color:var(--danger)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:.3rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.row.sb{justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{min-height:2.75rem;padding:.4rem .95rem;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.chip.sev{min-width:3rem;justify-content:center}
+label,.lab{display:block;font-weight:700;margin-bottom:.35rem}
+input[type=text],input[type=tel],input[type=date],input[type=datetime-local],textarea,select{
+  font:inherit;width:100%;min-height:2.9rem;padding:.55rem .75rem;border-radius:.6rem;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+textarea{min-height:5rem;resize:vertical}
+input[type=checkbox],input[type=radio]{width:1.4rem;height:1.4rem;accent-color:var(--accent);flex:none}
+.check{display:flex;gap:.7rem;align-items:flex-start;font-weight:400;margin:0;min-height:2.75rem;padding-block:.35rem}
+.field{display:flex;flex-direction:column;gap:.1rem}
+.help{background:var(--surface);border:1px solid var(--line);border-radius:.9rem;padding:.9rem 1rem;display:flex;flex-direction:column;gap:.6rem}
+.help-h{display:flex;justify-content:space-between;gap:1rem;align-items:center}
+.help ol,.help ul{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.35rem}
+.help .tip{background:var(--accent-soft);border-radius:.6rem;padding:.55rem .7rem;font-size:.95rem}
+.hr{border:0;border-top:1px solid var(--line);margin:0}
+.list{list-style:none;margin:0;padding:0}
+.list>li{padding-block:.9rem;border-top:1px solid var(--line)}
+.list>li:first-child{border-top:0}
+.pill{display:inline-block;border-radius:99px;padding:.1rem .65rem;font-size:.85rem;font-weight:700;background:var(--surface-2)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.pill.bad{background:var(--danger-soft);color:var(--danger)}
+.dots{display:flex;gap:.5rem}
+.dot{width:2.1rem;height:2.1rem;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.8rem;color:var(--muted)}
+.dot.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.ex{display:flex;flex-direction:column;gap:.8rem}
+.ex-h{display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
+.rhythm{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;align-items:center;background:var(--surface-2);border-radius:.7rem;padding:.6rem .8rem}
+.step{display:inline-flex;align-items:center;gap:.4rem}
+.step button{width:2.75rem;height:2.75rem;border-radius:50%;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-size:1.3rem;font-weight:700;cursor:pointer}
+.step b{min-width:2.8rem;text-align:center;font-variant-numeric:tabular-nums}
+svg.chart{width:100%;height:auto;max-width:100%}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .tx{fill:var(--muted);font:10px var(--font-body)}
+.chart .bar{fill:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.8rem}
+.stat{display:flex;flex-direction:column;gap:.1rem}
+.stat b{font-family:var(--font-display);font-weight:400;font-size:1.6rem;font-variant-numeric:tabular-nums}
+.rez{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin:0}
+.rez dt{color:var(--muted)}
+.rez dd{margin:0;font-weight:700}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  padding:.35rem max(8px,env(safe-area-inset-right,0px)) calc(.35rem + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.tabs ul{display:flex;gap:.25rem;max-width:40rem;margin:0 auto;list-style:none;padding:0}
+.tabs li{flex:1}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;min-height:3.4rem;border-radius:.7rem;color:var(--muted);text-decoration:none;font-size:.78rem;font-weight:700}
+.tabs a[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+.tabs svg{width:1.45rem;height:1.45rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(5.2rem + env(safe-area-inset-bottom,0px));z-index:70;background:var(--ink);color:var(--bg);
+  padding:.6rem 1rem;border-radius:.7rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 2rem)}
+.toast.show{opacity:1}
+.sheet{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;
+  padding:calc(1rem + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(1rem + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet-in{max-width:34rem;margin:0 auto;display:flex;flex-direction:column;gap:1rem}
+.player{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;
+  padding:calc(.8rem + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(.8rem + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.pl-in{max-width:34rem;margin:0 auto;display:flex;flex-direction:column;gap:1rem;min-height:100%}
+.pl-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.pl-kicker{font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.orb-box{position:relative;width:min(17rem,70vw);aspect-ratio:1;margin:.5rem auto}
+.orb-box svg{position:absolute;inset:0;width:100%;height:100%}
+.orb{position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--orb-1),var(--orb-2));transform:scale(.62);transition:transform .12s linear}
+.orb-num{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-display);font-size:3.6rem;color:var(--orb-ink);font-variant-numeric:tabular-nums}
+.ring-bg{fill:none;stroke:var(--line);stroke-width:2.2}
+.ring{fill:none;stroke:var(--accent);stroke-width:2.8;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+.pl-phase{font-family:var(--font-display);font-size:1.7rem;text-align:center;text-wrap:balance}
+.pl-instr{text-align:center;font-size:1.1rem;max-width:30rem;margin:0 auto;min-height:4.6rem}
+.bar-track{height:.5rem;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar-fill{height:100%;width:0;background:var(--accent);transition:width .15s linear}
+.pl-controls{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:auto}
+.pl-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){
+  .orb,.bar-fill,.toast{transition:none}
+}
+@media (max-width:26rem){ h1{font-size:1.7rem} }
+</style>
+
+</head>
+<body>
+<main class="wrap" id="main">
+
+<!-- ================= JETZT ================= -->
+<section id="view-jetzt" class="stack-lg" hidden>
+  <header class="vh">
+    <p class="eyebrow" id="today-line"></p>
+    <h1>Stimmraum</h1>
+    <p class="lede">Begleiter für die Wartezeit auf einen Therapieplatz bei Stimmlippen-Dysfunktion.</p>
+  </header>
+  <div id="termin-banner"></div>
+
+  <section class="card hero" aria-labelledby="h-hilfe">
+    <h2 id="h-hilfe">Hustenreiz oder Enge im Hals?</h2>
+    <p>Nicht räuspern, nicht gegen den Reiz anhusten. Die geführte Hilfe dauert etwa anderthalb Minuten und sagt dir Schritt für Schritt, was du tust.</p>
+    <button class="btn big" data-act="start-emergency" type="button">Hilfe starten</button>
+    <div id="help-emerg"></div>
+  </section>
+
+  <section class="card stack" aria-labelledby="h-tools">
+    <h2 id="h-tools">Erstes Kratzen im Hals</h2>
+    <p class="muted">Nimm sofort eines dieser Werkzeuge, bevor der Husten losgeht. Probier aus, was bei dir am besten wirkt.</p>
+    <ul class="list">
+      <li><strong>Schlucken statt räuspern.</strong> Einmal kräftig schlucken oder ein Schluck Wasser, gern mehrmals hintereinander.</li>
+      <li><strong>Zunge an den Gaumen.</strong> Die Zunge fest gegen den Gaumen drücken, bis fünf zählen, dann schlucken.</li>
+      <li><strong>Schnüffeln und lang ausatmen.</strong> Zwei kurze Schnüffler durch die Nase, dann lang auf „sss“ oder durch gespitzte Lippen ausatmen. Ein paar Mal wiederholen.</li>
+      <li><strong>Mund zu, durch die Nase.</strong> Leise und flach durch die Nase weiteratmen. Das beruhigt den gereizten Kehlkopf.</li>
+      <li><strong>Wenn es doch raus muss:</strong> ein kurzer, leiser Luftstoß („Huff“) statt kräftigem Husten, danach schlucken.</li>
+    </ul>
+    <div id="help-tools"></div>
+  </section>
+
+  <section class="banner danger" aria-labelledby="h-112">
+    <p id="h-112"><strong class="d">Notruf 112</strong> bei starker Atemnot, die nicht nach wenigen Minuten nachlässt, bei bläulichen Lippen, Benommenheit oder Ohnmacht, bei Schwellung von Lippen, Zunge oder Gesicht und bei Schmerzen in der Brust.</p>
+  </section>
+
+  <section class="stack" aria-labelledby="h-heute">
+    <h2 id="h-heute">Üben</h2>
+    <p id="today-sum" class="muted"></p>
+    <div class="dots" id="week-dots" aria-label="Geübte Tage der letzten Woche"></div>
+    <div id="prog-quick" class="stack"></div>
+  </section>
+
+  <section class="stack">
+    <a class="btn secondary" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center" href="#tagebuch">Anfall im Tagebuch notieren</a>
+  </section>
+</section>
+
+<!-- ================= ÜBEN ================= -->
+<section id="view-ueben" class="stack-lg" hidden>
+  <header class="vh">
+    <h1>Übungen</h1>
+    <p class="lede">Jede Übung läuft mit Timer und Ton. Kurze Einheiten sind besser als eine lange. Als Richtwert von mir: ein- bis zweimal am Tag fünf bis zehn Minuten.</p>
+  </header>
+  <section class="stack" aria-labelledby="h-prog">
+    <h2 id="h-prog">Programme</h2>
+    <div id="prog-list" class="stack"></div>
+  </section>
+  <section class="stack" aria-labelledby="h-einzel">
+    <h2 id="h-einzel">Einzelne Übungen</h2>
+    <div id="ex-list" class="stack"></div>
+  </section>
+</section>
+
+<!-- ================= TAGEBUCH ================= -->
+<section id="view-tagebuch" class="stack-lg" hidden>
+  <header class="vh">
+    <h1>Hustentagebuch</h1>
+    <p class="lede">Halte Anfälle in 20 Sekunden fest. Aus den Einträgen entsteht ein Überblick für Ärztin und Therapeutin.</p>
+  </header>
+  <div id="help-diary"></div>
+
+  <form id="diary-form" class="card stack" autocomplete="off">
+    <h2>Neuer Eintrag</h2>
+    <div class="field">
+      <span class="lab" id="lab-sev">Wie stark war es?</span>
+      <div class="chips" id="sev-chips" role="group" aria-labelledby="lab-sev"></div>
+      <p class="small muted">1 = kaum spürbar, 5 = sehr stark</p>
+    </div>
+    <div class="field">
+      <span class="lab" id="lab-dur">Wie lange hat es gedauert?</span>
+      <div class="chips" id="dur-chips" role="group" aria-labelledby="lab-dur"></div>
+    </div>
+    <div class="field">
+      <span class="lab" id="lab-trig">Was war davor?</span>
+      <div class="chips" id="trig-chips" role="group" aria-labelledby="lab-trig"></div>
+      <div class="row" style="margin-top:.6rem">
+        <input type="text" id="custom-trig" placeholder="Eigenen Auslöser ergänzen" aria-label="Eigenen Auslöser ergänzen" style="flex:1;min-width:10rem">
+        <button class="btn secondary small" type="button" data-act="add-trig">Hinzufügen</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="lab" id="lab-help">Was hat geholfen?</span>
+      <div class="chips" id="help-chips" role="group" aria-labelledby="lab-help"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="f-insp"><span>Das Einatmen war schwer oder hörbar pfeifend</span></label>
+    <details>
+      <summary style="min-height:2.75rem;display:flex;align-items:center;cursor:pointer">Zeitpunkt ändern (Standard: jetzt)</summary>
+      <div class="field" style="margin-top:.5rem"><label for="f-when">Zeitpunkt</label><input type="datetime-local" id="f-when"></div>
+    </details>
+    <div class="field"><label for="f-note">Notiz (optional)</label><textarea id="f-note" placeholder="z. B. Ort, Situation, Gefühl"></textarea></div>
+    <button class="btn big" type="submit">Eintrag speichern</button>
+  </form>
+
+  <section class="stack" aria-labelledby="h-ueber">
+    <h2 id="h-ueber">Überblick, letzte 14 Tage</h2>
+    <div id="diary-stats" class="stack"></div>
+    <div class="row">
+      <button class="btn secondary" type="button" data-act="copy-summary">Zusammenfassung kopieren</button>
+    </div>
+  </section>
+
+  <section class="stack" aria-labelledby="h-eintr">
+    <h2 id="h-eintr">Einträge</h2>
+    <ul class="list" id="diary-list"></ul>
+  </section>
+</section>
+
+<!-- ================= PRAXIS ================= -->
+<section id="view-praxis" class="stack-lg" hidden>
+  <header class="vh">
+    <h1>Therapieplatz suchen</h1>
+    <p class="lede">Behalte den Überblick, wen du angefragt hast und wann du nachfassen willst. Sobald ein Platz frei wird, ist diese App nur noch Zusatz.</p>
+  </header>
+
+  <section class="card stack" aria-labelledby="h-rez">
+    <h2 id="h-rez">Dein Rezept in Kürze</h2>
+    <dl class="rez">
+      <dt>Diagnose</dt><dd>J38.7, Stimmlippen-Dysfunktion (VCD)</dd>
+      <dt>Gruppe</dt><dd>ST1, Leitsymptomatik a, b, c</dd>
+      <dt>Heilmittel</dt><dd>Stimmtherapie-45, 10 Einheiten</dd>
+      <dt>Frequenz</dt><dd>1–2× wöchentlich</dd>
+      <dt>Hausbesuch</dt><dd>nein</dd>
+    </dl>
+    <div class="field"><label for="rez-date">Ausstellungsdatum auf dem Rezept</label><input type="date" id="rez-date"></div>
+    <div id="rez-status"></div>
+  </section>
+
+  <section class="stack" aria-labelledby="h-script">
+    <h2 id="h-script">Anruf-Vorlage</h2>
+    <p class="card" id="call-script" style="white-space:pre-line"></p>
+    <div class="row"><button class="btn secondary small" type="button" data-act="copy-script">Text kopieren</button></div>
+  </section>
+
+  <section class="stack" aria-labelledby="h-prax">
+    <h2 id="h-prax">Meine Anfragen</h2>
+    <div id="help-praxis"></div>
+    <form id="prx-form" class="card stack" autocomplete="off">
+      <div class="field"><label for="prx-name">Praxis</label><input type="text" id="prx-name" required placeholder="Name der Praxis"></div>
+      <div class="field"><label for="prx-phone">Telefon (optional)</label><input type="tel" id="prx-phone" placeholder="Nummer"></div>
+      <div class="field"><label for="prx-note">Notiz (optional)</label><input type="text" id="prx-note" placeholder="z. B. Ansprechpartnerin, Sprechzeiten"></div>
+      <button class="btn" type="submit">Praxis hinzufügen</button>
+    </form>
+    <ul class="list" id="prx-list"></ul>
+  </section>
+
+  <section class="stack" aria-labelledby="h-wege">
+    <h2 id="h-wege">Weitere Wege zum Platz</h2>
+    <p class="muted small">Das sind allgemeine Hinweise aus meinem Wissen, ohne Gewähr. Wie gut sie in deiner Region klappen, weiß ich nicht.</p>
+    <div id="ways" class="stack"></div>
+  </section>
+</section>
+
+<!-- ================= MEHR ================= -->
+<section id="view-mehr" class="stack-lg" hidden>
+  <header class="vh"><h1>Einstellungen</h1></header>
+
+  <section class="card stack" aria-labelledby="h-ton">
+    <h2 id="h-ton">Töne und Vibration</h2>
+    <label class="check"><input type="checkbox" id="set-sound"><span>Töne bei Übungen</span></label>
+    <div class="field"><label for="set-vol">Lautstärke</label><input type="range" id="set-vol" min="0.1" max="1" step="0.1" style="width:100%;accent-color:var(--accent);min-height:2.75rem"></div>
+    <div class="row"><button class="btn secondary small" type="button" data-act="test-tone">Testton</button></div>
+    <label class="check"><input type="checkbox" id="set-vib"><span>Vibration bei Wechsel (nicht auf jedem Gerät möglich)</span></label>
+  </section>
+
+  <section class="card stack" aria-labelledby="h-text">
+    <h2 id="h-text">Anzeige</h2>
+    <div class="field">
+      <span class="lab" id="lab-scale">Textgröße</span>
+      <div class="chips" id="scale-chips" role="group" aria-labelledby="lab-scale"></div>
+    </div>
+    <fieldset style="border:0;padding:0;margin:0">
+      <legend class="lab">Erklärungstexte</legend>
+      <label class="check"><input type="radio" name="help" value="auto"><span>Automatisch kürzen, wenn ich eine Übung drei Mal gemacht habe</span></label>
+      <label class="check"><input type="radio" name="help" value="always"><span>Immer ausführlich zeigen</span></label>
+      <label class="check"><input type="radio" name="help" value="off"><span>Immer eingeklappt, bei Bedarf aufklappen</span></label>
+    </fieldset>
+  </section>
+
+  <section class="card stack" aria-labelledby="h-alltag">
+    <h2 id="h-alltag">Alltag mit gereiztem Kehlkopf</h2>
+    <ul style="margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.4rem">
+      <li>Über den Tag in kleinen Schlucken Wasser trinken.</li>
+      <li>Statt zu räuspern: schlucken oder einen Schluck trinken.</li>
+      <li>Löst sich Schleim, darfst du abhusten. Die Werkzeuge gegen Hustenreiz sind für trockenen, kratzenden Husten gedacht.</li>
+      <li>Weder flüstern noch schreien. Beides belastet die Stimmlippen.</li>
+      <li>Rauch, starke Düfte und Staub meiden, soweit es geht. Die Raumluft nicht zu trocken werden lassen.</li>
+      <li>Sodbrennen und Stress können Auslöser sein. Sprich beides bei der Ärztin an.</li>
+    </ul>
+    <p class="small muted">Allgemeine Hinweise. Was bei dir wirklich auslöst, klären Ärztin und Therapeutin.</p>
+  </section>
+
+  <section class="card stack" aria-labelledby="h-save">
+    <h2 id="h-save">Datensicherung</h2>
+    <p class="small muted">Alle Einträge liegen nur in diesem Browser auf diesem Gerät. Löschst du die Website-Daten oder wechselst das Gerät, sind sie weg. Erzeuge deshalb ab und zu einen Sicherungstext und speichere ihn, zum Beispiel in einer Notiz.</p>
+    <div class="row"><button class="btn secondary small" type="button" data-act="backup-make">Sicherungstext anzeigen</button></div>
+    <div class="field"><label for="restore-text">Sicherungstext einfügen</label><textarea id="restore-text" placeholder="Hier den Text einfügen"></textarea></div>
+    <div class="row"><button class="btn secondary small" type="button" data-act="backup-restore" id="restore-btn">Wiederherstellen</button></div>
+    <p class="small" id="storage-warn" hidden></p>
+  </section>
+
+  <section class="card stack" aria-labelledby="h-info">
+    <h2 id="h-info">Wichtig</h2>
+    <p>Diese App begleitet die Wartezeit. Sie ist keine Therapie, stellt keine Diagnose und ersetzt keine Ärztin. Die Übungen sind verbreitete Standardübungen. Lass sie bei nächster Gelegenheit von Ärztin oder Therapeutin durchsehen.</p>
+    <p>Bei starker Atemnot, bläulichen Lippen oder Ohnmacht: <strong>112</strong>.</p>
+    <p class="small muted">Stand der Übungen: Dezember 2026. Grundlage sind Patienten-Merkblätter von Stimm- und Atemtherapie-Ambulanzen in Großbritannien und Kanada sowie Fachübersichten zu VCD und chronischem Husten. Die Studienlage ist insgesamt schwach: wenige kleine Studien, meist ohne Vergleichsgruppe. Diese Übungen gelten trotzdem als erste Wahl.</p>
+    <div class="row"><button class="btn secondary small" type="button" data-act="show-intro">Einführung nochmal anzeigen</button></div>
+  </section>
+</section>
+
+</main>
+
+<nav class="tabs" aria-label="Hauptmenü">
+  <ul>
+    <li><a href="#jetzt" data-tab="jetzt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>Jetzt</a></li>
+    <li><a href="#ueben" data-tab="ueben"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8l6 4-6 4z"/></svg>Üben</a></li>
+    <li><a href="#tagebuch" data-tab="tagebuch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h11a3 3 0 0 1 3 3V20.5H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6"/></svg>Tagebuch</a></li>
+    <li><a href="#praxis" data-tab="praxis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>Praxis</a></li>
+    <li><a href="#mehr" data-tab="mehr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Mehr</a></li>
+  </ul>
+</nav>
+
+<!-- Übungs-Player -->
+<div id="player" class="player" role="dialog" aria-modal="true" aria-labelledby="pl-title" hidden>
+  <div class="pl-in">
+    <div class="pl-top">
+      <div><p class="pl-kicker" id="pl-kicker"></p><h2 id="pl-title"></h2></div>
+      <button class="btn secondary small" id="pl-sound" type="button" aria-pressed="true">Ton an</button>
+    </div>
+    <div id="pl-run" class="stack" style="flex:1">
+      <div class="orb-box" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><circle class="ring-bg" cx="50" cy="50" r="47"/><circle class="ring" id="pl-ring" cx="50" cy="50" r="47" stroke-dasharray="295.31" stroke-dashoffset="295.31"/></svg>
+        <div class="orb" id="pl-orb"></div>
+        <div class="orb-num" id="pl-sec">0</div>
+      </div>
+      <p class="pl-phase" id="pl-phase" aria-live="polite"></p>
+      <p class="pl-instr" id="pl-instr"></p>
+      <div><div class="bar-track" aria-hidden="true"><div class="bar-fill" id="pl-bar"></div></div>
+      <div class="pl-meta"><span id="pl-pos"></span><span id="pl-left"></span></div></div>
+      <div class="pl-controls">
+        <button class="btn" id="pl-pause" type="button">Pause</button>
+        <button class="btn secondary" id="pl-next" type="button">Nächste Übung</button>
+        <button class="btn secondary" id="pl-end" type="button">Beenden</button>
+      </div>
+    </div>
+    <div id="pl-done" class="stack" hidden></div>
+  </div>
+</div>
+
+<!-- Einführung -->
+<div id="intro" class="sheet" role="dialog" aria-modal="true" aria-labelledby="intro-t" hidden>
+  <div class="sheet-in">
+    <h2 id="intro-t">Willkommen bei Stimmraum</h2>
+    <p>Die App begleitet dich bei Stimmlippen-Dysfunktion (VCD), solange du auf einen Therapieplatz wartest. Du bekommst geführte Atem- und Stimmübungen mit Timer und Ton, ein Hustentagebuch und eine Liste für die Praxissuche.</p>
+    <div class="banner warn"><p><strong>Wichtig:</strong> Die App ersetzt weder Ärztin noch Therapie und stellt keine Diagnose. Bei starker Atemnot, bläulichen Lippen oder Ohnmacht rufst du die <strong>112</strong>.</p></div>
+    <p>Deine Einträge bleiben auf diesem Gerät in diesem Browser. Unter „Mehr“ kannst du sie sichern.</p>
+    <p class="muted small">Die Erklärungen sind am Anfang ausführlich und werden nach ein paar Durchgängen kürzer. Du kannst sie jederzeit ein- und ausblenden.</p>
+    <button class="btn big" type="button" data-act="close-intro">Verstanden, los geht’s</button>
+  </div>
+</div>
+
+<!-- Textfeld zum Kopieren -->
+<div id="tb" class="sheet" role="dialog" aria-modal="true" aria-labelledby="tb-t" hidden>
+  <div class="sheet-in">
+    <h2 id="tb-t">Text</h2>
+    <p class="muted small" id="tb-hint">Markiere den Text und kopiere ihn.</p>
+    <textarea id="tb-area" readonly style="min-height:14rem"></textarea>
+    <div class="row">
+      <button class="btn" type="button" data-act="tb-copy">Kopieren</button>
+      <button class="btn secondary" type="button" data-act="tb-close">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+/* ---------- Speicher ---------- */
+const KEY='ruhige-kehle-v1';
+const DEF={settings:{sound:true,vol:0.6,vib:false,scale:1,help:'auto',inS:4,outS:6,atemMin:3},help:{},counts:{},sessions:[],diary:[],practices:[],customTriggers:[],rezeptDate:'',introDone:false};
+let storageFail=false;
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function load(){
+  let o=null;
+  try{const r=localStorage.getItem(KEY); if(r) o=JSON.parse(r);}catch(e){storageFail=true;}
+  const s=clone(DEF);
+  if(o&&typeof o==='object'){
+    Object.keys(s).forEach(k=>{
+      if(k==='settings'&&o.settings&&typeof o.settings==='object') Object.assign(s.settings,o.settings);
+      else if(o[k]!==undefined&&typeof o[k]===typeof s[k]) s[k]=o[k];
+    });
+  }
+  return s;
+}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageFail=false;}catch(e){storageFail=true;}}
+
+/* ---------- Datum ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const isoDay=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const toLocalInput=d=>isoDay(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+function parseDay(iso){const p=iso.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]);}
+function addDays(iso,n){const d=parseDay(iso);d.setDate(d.getDate()+n);return isoDay(d);}
+function daysBetween(a,b){return Math.round((parseDay(b)-parseDay(a))/864e5);}
+const fmtDay=iso=>parseDay(iso).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+const fmtTs=ts=>new Date(ts).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const todayIso=()=>isoDay(new Date());
+const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60);};
+
+/* ---------- Toast ---------- */
+let toastT=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* ---------- Ton ---------- */
+let AC=null;
+function audio(){
+  try{
+    if(!AC){const C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C();}
+    if(AC&&AC.state==='suspended') AC.resume();
+  }catch(e){}
+  return AC;
+}
+function beep(f,d,delay){
+  const ac=audio(); if(!ac) return;
+  try{
+    const t=ac.currentTime+(delay||0), o=ac.createOscillator(), g=ac.createGain();
+    o.type='sine'; o.frequency.value=f;
+    const v=Math.max(.03,S.settings.vol*.35);
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(v,t+.04);
+    g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d+.05);
+  }catch(e){}
+}
+function cue(kind){
+  if(S.settings.sound){
+    if(kind==='in') beep(523.25,.35);
+    else if(kind==='out') beep(392,.45);
+    else if(kind==='do') beep(440,.3);
+    else if(kind==='rest') beep(330,.3);
+    else if(kind==='prep') beep(392,.25);
+    else if(kind==='end'){beep(523.25,.4,0);beep(659.25,.4,.25);beep(783.99,.7,.5);}
+  }
+  if(S.settings.vib){try{if(navigator.vibrate) navigator.vibrate(kind==='end'?[60,60,60]:25);}catch(e){}}
+}
+
+/* ---------- Erklärungstexte ein-/ausblenden ---------- */
+function helpState(id){
+  const m=S.settings.help;
+  if(m==='always') return 'open';
+  const ex=S.help[id];
+  if(ex==='open'||ex==='closed') return ex;
+  if(m==='off') return 'closed';
+  return (S.counts[id]||0)>=3?'closed':'open';
+}
+function helpBlock(id,title,body){
+  if(helpState(id)==='open'){
+    const hide=S.settings.help==='always'?'':'<button class="link" type="button" data-act="help" data-id="'+id+'" data-v="closed">Ausblenden</button>';
+    return '<div class="help"><div class="help-h"><strong>'+esc(title)+'</strong>'+hide+'</div>'+body+'</div>';
+  }
+  return '<button class="link" type="button" data-act="help" data-id="'+id+'" data-v="open">Erklärung anzeigen: '+esc(title)+'</button>';
+}
+function bump(id){S.counts[id]=(S.counts[id]||0)+1;}
+
+/* ---------- Übungen ---------- */
+function ph(kind,label,instr,sec,extra){return Object.assign({kind:kind,label:label,instr:instr,sec:sec},extra||{});}
+function breath(inS,outS,minutes,t){
+  const cyc=Math.max(2,Math.round(minutes*60/(inS+outS)));
+  const a=[ph('prep','Ankommen',t.prep,t.prepSec||15)];
+  for(let i=1;i<=cyc;i++){
+    a.push(ph('in','Einatmen',t.inn,inS,{n:i,of:cyc}));
+    a.push(ph('out','Ausatmen',t.out,outS,{n:i,of:cyc}));
+  }
+  return a;
+}
+function rounds(n,mk){const a=[];for(let i=1;i<=n;i++){mk(i,n).forEach(p=>{p.n=i;p.of=n;a.push(p);});}return a;}
+
+const outR=()=>Math.min(10,Math.max(6,S.settings.outS+2));
+const EX={
+  rettung:{
+    name:'Sniff-Technik üben',
+    build:()=>[ph('prep','Ankommen','Setz dich aufrecht hin, Schultern locker. Übe jetzt in Ruhe, dann sitzt die Technik im Ernstfall.',10)]
+      .concat(rounds(8,()=>[
+        ph('in','Schnüffeln','Zwei kurze, leise Schnüffler durch die Nase, wie an einer Blume.',2),
+        ph('out','Lang ausatmen','Weich ausatmen auf „sss“, „sch“, „fff“ oder durch locker gespitzte Lippen. Der Hals bleibt locker.',outR()),
+        ph('rest','Normal atmen','Ein, zwei ruhige Atemzüge durch die Nase.',4)
+      ])),
+    why:'Das ist die Rettungsatmung, die in der Stimm- und Atemtherapie bei VCD meist als Erstes geübt wird. Beim kurzen Schnüffeln öffnen sich die Stimmlippen weit. Das lange Ausatmen gegen einen leichten Widerstand entspannt den Kehlkopf. Im Anfall klappt sie nur zuverlässig, wenn sie vorher in ruhigen Momenten geübt wurde.',
+    how:['Aufrecht sitzen, Schultern und Kiefer locker.','Zwei kurze, leise Schnüffler durch die Nase, wie an einer Blume.','Lang ausatmen auf „sss“, „sch“ oder „fff“ oder durch locker gespitzte Lippen. Nimm die Variante, die dir am leichtesten fällt.','Dazwischen ein, zwei normale Atemzüge.','Wird dir schwindlig, mach eine Pause.'],
+    tip:'Übe jeden Tag, auch an guten Tagen. Das Ziel ist, dass die Technik im Anfall von allein abläuft.'
+  },
+  atem:{
+    name:'Ruhige Kehlatmung',
+    build:o=>breath(S.settings.inS,S.settings.outS,o.min||S.settings.atemMin,{
+      prep:'Setz dich aufrecht hin. Schultern sinken lassen, Kiefer locker, die Zunge ruht hinter den unteren Zähnen.',
+      inn:'Leise durch die Nase einatmen. Der Hals bleibt weich.',
+      out:'Lang und gleichmäßig durch die locker gespitzten Lippen ausatmen, wie durch einen Strohhalm.'}),
+    why:'Bei einer Stimmlippen-Dysfunktion schließen sich die Stimmlippen beim Atmen oder Husten zu eng. Das fühlt sich wie Enge im Hals an und verstärkt oft den Hustenreiz. Langsames Atmen mit längerer Ausatmung hilft, den Kehlkopf zu entspannen und die Stimmlippen offen zu halten.',
+    how:['Setz dich aufrecht hin, die Füße stehen am Boden, die Schultern sinken.','Der Kiefer ist locker. Die Zähne berühren sich nicht, die Zunge liegt hinter den unteren Zähnen.','Einatmen: leise durch die Nase, ohne zu ziehen. Der Bauch darf sich sanft wölben.','Ausatmen: lang und gleichmäßig durch die locker gespitzten Lippen.','Nichts pressen. Wird dir schwindlig, atme normal und mach eine kurze Pause.'],
+    tip:'Die Ausatmung ist länger als die Einatmung. Der Hals bleibt dabei weich wie bei einem Seufzer. Ist die Nase verstopft, atme leise durch den Mund ein.'
+  },
+  flanke:{
+    name:'Atmen in Bauch und Flanken',
+    build:o=>breath(S.settings.inS,S.settings.outS,o.min||2,{
+      prep:'Lege die Hände seitlich an die unteren Rippen. Schultern fallen lassen.',
+      inn:'Durch die Nase einatmen. Spüre, wie sich die Rippen unter den Händen weiten.',
+      out:'Lang durch die Lippen ausatmen. Die Rippen sinken langsam zurück.'}),
+    why:'Unter Anspannung atmen viele flach in die Brust und ziehen die Schultern hoch. Das spannt Hals und Kehlkopf an. Die Atmung in Bauch und Flanken ist ruhiger und entlastet den Kehlkopf.',
+    how:['Setz dich bequem hin und lege die Hände seitlich an die unteren Rippen.','Beim Einatmen durch die Nase weiten sich die Rippen unter den Händen nach außen.','Beim Ausatmen sinken sie langsam zurück, die Lippen sind locker gespitzt.','Die Schultern bewegen sich dabei nicht.'],
+    tip:'Spürst du die Bewegung nicht, lege eine Hand auf den Bauch und eine seitlich an die Rippen.'
+  },
+  lockern:{
+    name:'Kiefer, Nacken und Schultern lösen',
+    build:()=>[
+      ph('prep','Ankommen','Setz dich aufrecht hin. Atme dazwischen immer normal weiter und halte nichts an.',8),
+      ph('do','Kiefer lösen','Mund locker öffnen lassen. Mit den Fingerspitzen kleine Kreise auf den Wangenmuskeln vor den Ohren machen.',25),
+      ph('do','Zunge lösen','Die Zunge hinter den Lippen langsam im Mund kreisen lassen, erst rechts herum, dann links herum.',20)
+    ].concat(rounds(5,()=>[
+      ph('in','Schultern hoch','Schultern langsam zu den Ohren ziehen.',3),
+      ph('out','Schultern fallen lassen','Schultern mit dem Ausatmen schwer nach unten fallen lassen.',5)
+    ])).concat([
+      ph('do','Kinn zur Brust','Lass das Kinn langsam zur Brust sinken. Der Nacken wird lang, nichts ziehen.',15),
+      ph('do','Ohr zur rechten Schulter','Neige den Kopf sanft, das rechte Ohr wandert zur rechten Schulter.',15),
+      ph('do','Ohr zur linken Schulter','Neige den Kopf sanft zur linken Seite.',15),
+      ph('do','Gähnen und seufzen','Gähne oder tu so als ob. Dann mit einem leisen Seufzer ausatmen. Drei Mal.',20)
+    ]),
+    why:'Kiefer, Zunge, Nacken und Schultern hängen mit dem Kehlkopf zusammen. Sind sie verspannt, wird auch der Hals eng. Lockere Muskeln machen ruhiges Atmen leichter.',
+    how:['Alle Bewegungen sind sanft. Nichts darf wehtun.','Atme dazwischen normal weiter.','Bei Schwindel die Bewegung kleiner machen oder weglassen.'],
+    tip:'Auch kurze Wiederholungen zwischendurch im Alltag helfen, zum Beispiel Schultern fallen lassen.'
+  },
+  strohhalm:{
+    name:'Strohhalm im Wasser',
+    build:()=>[ph('prep','Vorbereiten','Glas mit 3 bis 5 cm Wasser bereitstellen und einen Strohhalm etwa 1 bis 2 cm eintauchen.',20)]
+      .concat(rounds(4,()=>[
+        ph('do','Summen und blubbern','Leise auf bequemer Tonhöhe summen, sodass das Wasser gleichmäßig blubbert. Der Ton darf sanft auf und ab gleiten.',20),
+        ph('rest','Pause','Normal atmen, einmal schlucken.',10)
+      ])),
+    why:'Beim Summen oder Blubbern durch einen Strohhalm entsteht ein sanfter Gegendruck im Mund. Das entlastet die Stimmlippen und fördert eine lockere Stimmgebung. In der Stimmtherapie wird diese Übung häufig eingesetzt.',
+    how:['Ein Glas mit 3 bis 5 cm Wasser füllen.','Den Strohhalm 1 bis 2 cm tief eintauchen. Ein dünner Halm gibt mehr Widerstand.','Auf bequemer Tonhöhe leise summen, bis das Wasser gleichmäßig blubbert.','Den Ton nicht pressen.','Zwischen den Durchgängen normal atmen und schlucken.'],
+    tip:'Wird dir schwindlig oder kribbeln Hände oder Lippen stark, mach eine längere Pause.'
+  },
+  summen:{
+    name:'Sanftes Summen',
+    build:()=>[ph('prep','Ankommen','Lippen locker schließen, die Zähne bleiben auseinander. Atme einmal ruhig durch die Nase.',10)]
+      .concat(rounds(6,()=>[
+        ph('do','Summen','Leise „mmm“ auf einer bequemen, eher tiefen Tonlage. Du spürst ein Kribbeln an Lippen und Nase.',8),
+        ph('in','Einatmen','Leise durch die Nase einatmen.',4)
+      ])),
+    why:'Leises Summen bringt die Stimme sanft in Gang, ohne die Stimmlippen stark zu belasten.',
+    how:['Lippen locker schließen, die Zähne berühren sich nicht.','Auf einer bequemen Tonlage leise „mmm“ summen.','Dazwischen leise durch die Nase einatmen.'],
+    tip:'Das Summen soll sich leicht anfühlen, nicht angestrengt.'
+  },
+  lippen:{
+    name:'Lippenflattern',
+    build:()=>[ph('prep','Ankommen','Lippen locker aufeinanderlegen. Halte die Wangen bei Bedarf mit den Fingern leicht nach oben.',10)]
+      .concat(rounds(6,()=>[
+        ph('do','Lippen flattern lassen','Gleichmäßig ausatmen, bis die Lippen flattern. Ein leises „brrr“ ist erlaubt.',10),
+        ph('rest','Pause','Normal atmen.',6)
+      ])),
+    why:'Beim Lippenflattern strömt die Luft gleichmäßig aus. Das fördert eine ruhige Ausatmung und lockert Lippen und Kehlkopf.',
+    how:['Lippen locker aufeinanderlegen und Luft gleichmäßig ausströmen lassen, bis sie flattern.','Klappt es nicht, halte die Wangen mit den Fingern leicht nach oben.','Wenn es gut geht, kannst du einen leisen Ton dazunehmen.'],
+    tip:'Es muss nicht sofort klappen. Mit etwas Übung wird es gleichmäßig.'
+  }
+};
+const EX_ORDER=['rettung','atem','flanke','lockern','strohhalm','summen','lippen'];
+const PROGRAMS=[
+  {id:'kurz',name:'Kurz am Morgen',items:[['rettung'],['atem',2],['summen']]},
+  {id:'abend',name:'Ruhig am Abend',items:[['lockern'],['rettung'],['strohhalm'],['lippen']]},
+  {id:'voll',name:'Vollprogramm',items:[['lockern'],['rettung'],['flanke'],['atem',3],['strohhalm'],['summen'],['lippen']]}
+];
+function buildProgram(items){
+  const out=[];
+  items.forEach((it,idx)=>{
+    const ex=EX[it[0]];
+    ex.build({min:it[1]}).forEach(p=>{p.exId=it[0];p.exName=ex.name;p.exIdx=idx;p.exTotal=items.length;out.push(p);});
+  });
+  return out;
+}
+const sumSec=a=>a.reduce((x,p)=>x+p.sec,0);
+const minText=sec=>'etwa '+Math.max(1,Math.round(sec/60))+' Min.';
+
+function emergencyPhases(){
+  const a=[
+    ph('prep','Hand vor den Mund, schlucken','Leg eine Hand locker vor den Mund. Schluck einmal kräftig oder nimm einen kleinen Schluck Wasser. Nicht räuspern.',8),
+    ph('prep','Kurz innehalten','Halte die Luft zwei, drei Sekunden locker an, ohne zu pressen. Du musst jetzt nicht husten.',4)
+  ];
+  for(let i=1;i<=6;i++){
+    a.push(ph('in','Schnüffeln','Zwei kurze, leise Schnüffler durch die Nase, wie an einer Blume. Ist die Nase zu, kurz durch den Mund einatmen.',2,{n:i,of:6}));
+    a.push(ph('out','Lang ausatmen','Weich ausatmen auf „sss“, „sch“ oder „fff“ oder durch locker gespitzte Lippen. Der Hals bleibt locker.',outR(),{n:i,of:6}));
+  }
+  a.push(ph('rest','Ruhig weiteratmen','Mund zu, leise und flach durch die Nase atmen. Kommt der Reiz zurück, schluck und schnüffle wieder.',20));
+  a.forEach(p=>{p.exId='emerg';p.exName='Hustenreiz-Hilfe';p.exIdx=0;p.exTotal=1;});
+  return a;
+}
+
+/* ---------- Player ---------- */
+const P={on:false,ph:[],cum:[],i:0,el:0,run:false,last:0,tm:null,fin:false,mode:'program',title:'',total:0,exDone:[],cache:{},wl:null,focus:null,meta:null};
+function setTxt(id,v){if(P.cache[id]!==v){P.cache[id]=v;$(id).textContent=v;}}
+async function lockOn(){try{if(navigator.wakeLock&&!P.wl){P.wl=await navigator.wakeLock.request('screen');}}catch(e){P.wl=null;}}
+function lockOff(){try{if(P.wl) P.wl.release();}catch(e){} P.wl=null;}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&P.on&&!P.fin){P.wl=null;lockOn();}});
+
+function openPlayer(phases,meta){
+  clearInterval(P.tm);
+  P.ph=phases;P.i=0;P.el=0;P.fin=false;P.run=true;P.on=true;P.mode=meta.mode;P.title=meta.title;P.meta=meta;
+  P.cum=[];let c=0;phases.forEach(p=>{P.cum.push(c);c+=p.sec;});P.total=c;P.exDone=[];P.cache={};
+  audio();
+  P.focus=document.activeElement;
+  $('player').hidden=false;$('pl-done').hidden=true;$('pl-run').hidden=false;
+  $('pl-title').textContent=meta.title;
+  $('pl-pause').textContent='Pause';
+  $('pl-next').hidden=!(phases.length&&phases[0].exTotal>1);
+  syncSoundBtn();
+  document.body.style.overflow='hidden';
+  lockOn();
+  phaseStart(true);
+  P.last=performance.now();
+  P.tm=setInterval(tick,100);
+  draw();
+  $('pl-pause').focus();
+}
+function phaseStart(sound){
+  const p=P.ph[P.i]; if(!p) return;
+  let lab=p.label; if(p.of&&p.of>1&&(p.kind==='in'||p.kind==='out')) lab+=' ('+p.n+' von '+p.of+')';
+  $('pl-phase').textContent=lab; $('pl-instr').textContent=p.instr;
+  $('pl-kicker').textContent=(p.exTotal>1?'Übung '+(p.exIdx+1)+' von '+p.exTotal+': ':'')+p.exName;
+  if(sound) cue(p.kind);
+}
+function markDone(i){
+  const p=P.ph[i], nx=P.ph[i+1];
+  if(!nx||nx.exIdx!==p.exIdx){if(P.exDone.indexOf(p.exId)<0) P.exDone.push(p.exId);}
+}
+function tick(){
+  const now=performance.now(); const dt=(now-P.last)/1000; P.last=now;
+  if(!P.run||P.fin) return;
+  P.el+=dt; let changed=false;
+  while(P.i<P.ph.length&&P.el>=P.ph[P.i].sec){P.el-=P.ph[P.i].sec;markDone(P.i);P.i++;changed=true;}
+  if(P.i>=P.ph.length){finish();return;}
+  if(changed) phaseStart(true);
+  draw();
+}
+function scaleFor(kind,f){
+  const lo=.62,hi=1,e=f*f*(3-2*f);
+  if(kind==='in') return lo+(hi-lo)*e;
+  if(kind==='out') return hi-(hi-lo)*e;
+  if(kind==='do') return .82;
+  return lo;
+}
+function draw(){
+  const p=P.ph[P.i]; if(!p) return;
+  const f=Math.min(1,P.el/p.sec);
+  setTxt('pl-sec',String(Math.max(0,Math.ceil(p.sec-P.el-1e-6))));
+  $('pl-orb').style.transform='scale('+(RM?1:scaleFor(p.kind,f)).toFixed(3)+')';
+  $('pl-ring').setAttribute('stroke-dashoffset',(295.31*(1-f)).toFixed(2));
+  const done=P.cum[P.i]+P.el;
+  $('pl-bar').style.width=Math.min(100,done/P.total*100).toFixed(1)+'%';
+  setTxt('pl-pos',mmss(done));
+  setTxt('pl-left','noch '+mmss(P.total-done));
+}
+function finish(){
+  P.fin=true;P.run=false;clearInterval(P.tm);lockOff();cue('end');
+  const secDone=P.total;
+  if(P.mode==='emergency'){bump('emerg');bump('tools');}
+  else{P.exDone.forEach(id=>bump(id));}
+  S.sessions.push({ts:Date.now(),ex:P.exDone.slice(),sec:Math.round(secDone),mode:P.mode});
+  if(S.sessions.length>400) S.sessions=S.sessions.slice(-400);
+  save();
+  $('pl-run').hidden=true;
+  const d=$('pl-done');d.hidden=false;
+  if(P.mode==='emergency'){
+    d.innerHTML='<h2>Geschafft</h2><p>Wie fühlt sich dein Hals jetzt an?</p>'+
+      '<div class="stack"><button class="btn big" type="button" data-act="em-better">Besser</button>'+
+      '<button class="btn secondary big" type="button" data-act="em-worse">Noch nicht besser</button></div>'+
+      '<div id="em-more"></div>'+
+      '<button class="link" type="button" data-act="em-diary">Im Tagebuch notieren</button>';
+  }else{
+    d.innerHTML='<h2>Geschafft</h2><p>'+P.exDone.length+' '+(P.exDone.length===1?'Übung':'Übungen')+' in '+Math.max(1,Math.round(secDone/60))+' Minuten. Trink gern einen Schluck Wasser.</p>'+
+      '<div class="stack"><button class="btn big" type="button" data-act="pl-close">Schließen</button>'+
+      '<button class="btn secondary big" type="button" data-act="em-diary">Im Tagebuch notieren</button></div>';
+  }
+  const b=d.querySelector('.btn');if(b) b.focus();
+}
+function closePlayer(){
+  clearInterval(P.tm);P.on=false;P.run=false;lockOff();
+  $('player').hidden=true;document.body.style.overflow='';
+  try{if(P.focus&&P.focus.focus) P.focus.focus();}catch(e){}
+  renderCurrent();
+}
+function syncSoundBtn(){
+  const b=$('pl-sound');b.setAttribute('aria-pressed',String(!!S.settings.sound));b.textContent=S.settings.sound?'Ton an':'Ton aus';
+}
+$('pl-pause').addEventListener('click',()=>{
+  if(P.fin) return;
+  P.run=!P.run;P.last=performance.now();
+  $('pl-pause').textContent=P.run?'Pause':'Weiter';
+  if(P.run) audio();
+});
+$('pl-next').addEventListener('click',()=>{
+  if(P.fin||!P.ph[P.i]) return;
+  const cur=P.ph[P.i].exIdx; let j=P.i;
+  while(j<P.ph.length&&P.ph[j].exIdx===cur) j++;
+  if(j>=P.ph.length){finish();return;}
+  P.i=j;P.el=0;phaseStart(true);draw();
+});
+$('pl-end').addEventListener('click',closePlayer);
+$('pl-sound').addEventListener('click',()=>{S.settings.sound=!S.settings.sound;save();syncSoundBtn();if(S.settings.sound) audio();});
+
+/* ---------- Navigation ---------- */
+const VIEWS=['jetzt','ueben','tagebuch','praxis','mehr'];
+let current='jetzt';
+function route(){
+  const h=(location.hash||'#jetzt').slice(1);
+  show(VIEWS.indexOf(h)>=0?h:'jetzt');
+}
+function show(v){
+  current=v;
+  VIEWS.forEach(n=>{$('view-'+n).hidden=n!==v;});
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.tab===v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');});
+  renderCurrent();
+  window.scrollTo(0,0);
+}
+function renderCurrent(){({jetzt:renderJetzt,ueben:renderUeben,tagebuch:renderDiary,praxis:renderPraxis,mehr:renderMehr})[current]();}
+window.addEventListener('hashchange',route);
+
+/* ---------- Jetzt ---------- */
+function weekDots(){
+  const out=[];const t=new Date();t.setHours(0,0,0,0);
+  for(let i=6;i>=0;i--){
+    const d=new Date(t);d.setDate(d.getDate()-i);
+    const iso=isoDay(d);
+    const on=S.sessions.some(s=>s.mode!=='emergency'&&isoDay(new Date(s.ts))===iso);
+    out.push('<span class="dot'+(on?' on':'')+'" title="'+esc(d.toLocaleDateString('de-DE',{weekday:'long'}))+(on?': geübt':': nicht geübt')+'">'+esc(d.toLocaleDateString('de-DE',{weekday:'narrow'}))+'</span>');
+  }
+  return out.join('');
+}
+function progButtons(){
+  return PROGRAMS.map(p=>{
+    const sec=sumSec(buildProgram(p.items));
+    return '<button class="btn secondary" type="button" data-act="start-prog" data-id="'+p.id+'" style="text-align:left;display:flex;justify-content:space-between;gap:1rem"><span>'+esc(p.name)+'</span><span>'+minText(sec)+'</span></button>';
+  }).join('');
+}
+function renderJetzt(){
+  $('today-line').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  const t=S.practices.find(p=>p.status==='termin');
+  $('termin-banner').innerHTML=t?'<div class="banner ok"><p><strong>Du hast einen Termin bei '+esc(t.name)+'.</strong> Bring die Zusammenfassung aus dem Tagebuch mit und frag, welche Übungen aus dieser App zur Therapie passen. Die App ergänzt die Therapie, sie ersetzt sie nicht.</p></div>':'';
+  $('help-emerg').innerHTML=helpBlock('emerg','Was dabei passiert',
+    '<p>Bei einem Anfall schließen sich die Stimmlippen zu eng. Husten und Räuspern schlagen sie hart aneinander und reizen sie weiter. Die Hilfe unterbricht diesen Kreislauf.</p>'+
+    '<ol><li>Hand vor den Mund und kräftig schlucken oder ein Schluck Wasser. Nicht räuspern.</li><li>Zwei kurze Schnüffler durch die Nase. Beim Schnüffeln öffnen sich die Stimmlippen weit.</li><li>Lang ausatmen auf „sss“, „sch“, „fff“ oder durch gespitzte Lippen.</li><li>Danach mit geschlossenem Mund leise durch die Nase weiteratmen.</li></ol>'+
+    '<p>Diese Technik heißt in der Therapie oft „Sniff-Technik“. Sie wirkt im Anfall am besten, wenn du sie vorher in ruhigen Momenten geübt hast. Deshalb steckt sie jetzt in allen Übungsprogrammen.</p>'+
+    '<p class="tip">Lässt der Anfall nicht nach, wiederhole die Hilfe einmal. Wird es schlimmer: 112.</p>');
+  $('help-tools').innerHTML=helpBlock('tools','Warum das hilft',
+    '<p>Jeder Hustenstoß schlägt die Stimmlippen aneinander. Das reizt sie und löst den nächsten Husten aus. Die Werkzeuge ersetzen den Husten durch etwas Harmloses. Je konsequenter du das machst, desto schwächer wird der Hustenreiz. Das dauert meist einige Wochen.</p>'+
+    '<p class="tip">Nur für trockenen, kratzenden Reizhusten. Löst sich Schleim, darfst du abhusten.</p>');
+  const td=todayIso();
+  const ses=S.sessions.filter(s=>s.mode!=='emergency'&&isoDay(new Date(s.ts))===td);
+  $('today-sum').textContent=ses.length?'Heute geübt: '+ses.length+(ses.length===1?' Einheit':' Einheiten')+', '+Math.max(1,Math.round(ses.reduce((a,s)=>a+s.sec,0)/60))+' Min.':'Heute noch nicht geübt.';
+  $('week-dots').innerHTML=weekDots();
+  $('prog-quick').innerHTML=progButtons();
+}
+
+/* ---------- Üben ---------- */
+function renderUeben(){
+  $('prog-list').innerHTML=PROGRAMS.map(p=>{
+    const ph=buildProgram(p.items);
+    const names=p.items.map(it=>EX[it[0]].name).join(', ');
+    return '<div class="card ex"><div class="ex-h"><h3>'+esc(p.name)+'</h3><span class="muted">'+minText(sumSec(ph))+'</span></div><p class="small muted">'+esc(names)+'</p><button class="btn" type="button" data-act="start-prog" data-id="'+p.id+'">Programm starten</button></div>';
+  }).join('');
+  $('ex-list').innerHTML=EX_ORDER.map(id=>{
+    const e=EX[id];const sec=sumSec(e.build({}));
+    let rhythm='';
+    if(id==='atem'){
+      rhythm='<div class="rhythm" role="group" aria-label="Atemrhythmus">'+
+        '<span class="step">Ein <button type="button" data-act="rh" data-k="inS" data-d="-1" aria-label="Einatmen kürzer">−</button><b>'+S.settings.inS+' s</b><button type="button" data-act="rh" data-k="inS" data-d="1" aria-label="Einatmen länger">+</button></span>'+
+        '<span class="step">Aus <button type="button" data-act="rh" data-k="outS" data-d="-1" aria-label="Ausatmen kürzer">−</button><b>'+S.settings.outS+' s</b><button type="button" data-act="rh" data-k="outS" data-d="1" aria-label="Ausatmen länger">+</button></span>'+
+        '<span class="chips">'+[2,3,5].map(m=>'<button type="button" class="chip" data-act="atem-min" data-v="'+m+'" aria-pressed="'+(S.settings.atemMin===m)+'">'+m+' Min.</button>').join('')+'</span></div>';
+    }
+    const body='<p>'+esc(e.why)+'</p><ol>'+e.how.map(h=>'<li>'+esc(h)+'</li>').join('')+'</ol><p class="tip">'+esc(e.tip)+'</p>';
+    return '<article class="card ex"><div class="ex-h"><h3>'+esc(e.name)+'</h3><span class="muted">'+minText(sec)+'</span></div>'+rhythm+helpBlock('ex-'+id,'Warum und wie',body)+'<button class="btn" type="button" data-act="start-ex" data-id="'+id+'">Starten</button></article>';
+  }).join('');
+}
+
+/* ---------- Tagebuch ---------- */
+const TRIGGERS=['Kalte Luft','Duftstoffe, Parfum','Rauch','Staub','Sprechen','Lachen','Stress','Anstrengung','Essen oder Trinken','Sodbrennen','Nachts, im Liegen','Erkältung','Unklar'];
+const HELPED=['Sniff-Technik','Wasser, Schlucken','Zunge an Gaumen','Huff statt Husten','Atemübung','Ruhe','Frische Luft','Bonbon lutschen','Summen','Nichts'];
+const DUR=[['u1','unter 1 Min.'],['1-5','1–5 Min.'],['5-15','5–15 Min.'],['o15','über 15 Min.']];
+const durLabel=v=>(DUR.find(d=>d[0]===v)||[,''])[1];
+let F={sev:0,dur:'',trig:[],helped:[],dirty:false};
+function chip(g,v,label,on){return '<button type="button" class="chip'+(g==='sev'?' sev':'')+'" data-act="chip" data-g="'+g+'" data-v="'+esc(v)+'" aria-pressed="'+on+'">'+esc(label)+'</button>';}
+function renderFormChips(){
+  $('sev-chips').innerHTML=[1,2,3,4,5].map(n=>chip('sev',String(n),String(n),F.sev===n)).join('');
+  $('dur-chips').innerHTML=DUR.map(d=>chip('dur',d[0],d[1],F.dur===d[0])).join('');
+  $('trig-chips').innerHTML=TRIGGERS.concat(S.customTriggers).map(t=>chip('trig',t,t,F.trig.indexOf(t)>=0)).join('');
+  $('help-chips').innerHTML=HELPED.map(t=>chip('helped',t,t,F.helped.indexOf(t)>=0)).join('');
+}
+function countBy(arr){const m={};arr.forEach(x=>{m[x]=(m[x]||0)+1;});return Object.keys(m).map(k=>[k,m[k]]).sort((a,b)=>b[1]-a[1]);}
+function entriesSince(days){const since=Date.now()-days*864e5;return S.diary.filter(e=>e.ts>=since);}
+function chartHTML(){
+  const n=14,t=new Date();t.setHours(0,0,0,0);
+  const days=[];for(let i=n-1;i>=0;i--){const d=new Date(t);d.setDate(d.getDate()-i);days.push(d);}
+  const counts=days.map(d=>{const iso=isoDay(d);return S.diary.filter(e=>isoDay(new Date(e.ts))===iso).length;});
+  const max=Math.max(3,Math.max.apply(null,counts));
+  const W=336,H=160,L=26,B=26,T=16,R=6,bw=(W-L-R)/n;
+  let g='';
+  const ticks=[];[0,Math.round(max/2),max].forEach(v=>{if(ticks.indexOf(v)<0) ticks.push(v);});
+  ticks.forEach(v=>{const y=T+(H-T-B)*(1-v/max);g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'"/><text class="tx" x="'+(L-5)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end">'+v+'</text>';});
+  counts.forEach((c,i)=>{
+    const h=(H-T-B)*c/max,x=L+i*bw+bw*.18,w=bw*.64,y=H-B-h;
+    if(c>0) g+='<rect class="bar" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3"/><text class="tx" x="'+(x+w/2).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" text-anchor="middle">'+c+'</text>';
+    g+='<text class="tx" x="'+(L+i*bw+bw/2).toFixed(1)+'" y="'+(H-9)+'" text-anchor="middle">'+days[i].getDate()+'</text>';
+  });
+  const label='Einträge pro Tag in den letzten 14 Tagen: '+days.map((d,i)=>d.getDate()+'. '+counts[i]).join(', ');
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(label)+'">'+g+'</svg>';
+}
+function renderStats(){
+  const E=entriesSince(14);
+  if(!S.diary.length){$('diary-stats').innerHTML='<p class="muted">Sobald du Einträge hast, siehst du hier, wie sich die Anfälle verteilen und was auslöst oder hilft.</p>';return;}
+  const avg=E.length?(E.reduce((a,e)=>a+e.sev,0)/E.length).toFixed(1).replace('.',','):'–';
+  const insp=E.filter(e=>e.insp).length;
+  const trig=countBy([].concat.apply([],E.map(e=>e.trig))).slice(0,3).map(x=>x[0]+' ('+x[1]+'×)').join(', ')||'keine angegeben';
+  const help=countBy([].concat.apply([],E.map(e=>e.helped)).filter(x=>x!=='Nichts')).slice(0,3).map(x=>x[0]+' ('+x[1]+'×)').join(', ')||'keine angegeben';
+  $('diary-stats').innerHTML='<div class="stats"><div class="stat"><b>'+E.length+'</b><span class="muted">Einträge</span></div><div class="stat"><b>'+avg+'</b><span class="muted">mittlere Stärke</span></div><div class="stat"><b>'+insp+'</b><span class="muted">mit erschwertem Einatmen</span></div></div>'+
+    chartHTML()+'<p><strong>Häufigste Auslöser:</strong> '+esc(trig)+'</p><p><strong>Hilft am häufigsten:</strong> '+esc(help)+'</p>';
+}
+let delArm=null;
+function renderDiaryList(){
+  const L=S.diary.slice().sort((a,b)=>b.ts-a.ts).slice(0,40);
+  if(!L.length){$('diary-list').innerHTML='<li class="muted">Noch keine Einträge.</li>';return;}
+  $('diary-list').innerHTML=L.map(e=>{
+    const bits=[];
+    if(e.dur) bits.push(durLabel(e.dur));
+    if(e.trig.length) bits.push('davor: '+e.trig.join(', '));
+    if(e.helped.length) bits.push('geholfen: '+e.helped.join(', '));
+    return '<li><div class="row sb"><strong>'+esc(fmtTs(e.ts))+'</strong><span class="pill '+(e.sev>=4?'bad':e.sev===3?'warn':'ok')+'">Stärke '+e.sev+'</span></div>'+
+      (e.insp?'<p><span class="pill bad">Einatmen erschwert</span></p>':'')+
+      (bits.length?'<p class="small muted">'+esc(bits.join(' · '))+'</p>':'')+
+      (e.note?'<p>'+esc(e.note)+'</p>':'')+
+      '<button class="link d" type="button" data-act="del-entry" data-id="'+e.id+'">'+(delArm===e.id?'Wirklich löschen?':'Löschen')+'</button></li>';
+  }).join('');
+}
+function renderDiary(){
+  $('help-diary').innerHTML=helpBlock('diary','So nutzt du das Tagebuch',
+    '<p>Trag einen Anfall am besten direkt danach ein. Stärke und Auslöser reichen, alles andere ist optional. Nach ein bis zwei Wochen zeigt der Überblick Muster, die Ärztin und Therapeutin sehr helfen.</p>'+
+    '<p class="tip">Kreuze „Einatmen war schwer oder pfeifend“ an, wenn das Einatmen das Problem war. Das ist für die Abklärung wichtig.</p>');
+  if(!F.dirty) $('f-when').value=toLocalInput(new Date());
+  renderFormChips();renderStats();renderDiaryList();
+}
+function saveEntry(){
+  if(!F.sev){toast('Bitte wähle zuerst die Stärke.');$('sev-chips').querySelector('button').focus();return;}
+  const w=$('f-when').value?new Date($('f-when').value).getTime():Date.now();
+  const e={id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Number.isFinite(w)?w:Date.now(),sev:F.sev,dur:F.dur,trig:F.trig.slice(),helped:F.helped.slice(),insp:$('f-insp').checked,note:$('f-note').value.trim()};
+  S.diary.push(e);bump('diary');save();
+  F={sev:0,dur:'',trig:[],helped:[],dirty:false};
+  $('f-insp').checked=false;$('f-note').value='';
+  renderDiary();
+  toast(e.insp?'Gespeichert. Bleibt das Einatmen schwer: ärztlich abklären lassen.':'Eintrag gespeichert.');
+}
+function summaryText(){
+  const E=entriesSince(14);
+  const head='Hustentagebuch der letzten 14 Tage (Stand '+fmtDay(todayIso())+')';
+  if(!E.length) return head+'\nKeine Einträge.';
+  const avg=(E.reduce((a,e)=>a+e.sev,0)/E.length).toFixed(1).replace('.',',');
+  const fm=arr=>arr.slice(0,5).map(x=>x[0]+' ('+x[1]+'×)').join(', ')||'keine angegeben';
+  const trig=fm(countBy([].concat.apply([],E.map(e=>e.trig))));
+  const help=fm(countBy([].concat.apply([],E.map(e=>e.helped)).filter(x=>x!=='Nichts')));
+  const insp=E.filter(e=>e.insp).length;
+  const last=E.slice().sort((a,b)=>b.ts-a.ts).slice(0,10).map(e=>'- '+fmtTs(e.ts)+', Stärke '+e.sev+(e.dur?', '+durLabel(e.dur):'')+(e.insp?', Einatmen erschwert':'')+(e.note?', '+e.note:'')).join('\n');
+  return head+'\nEinträge: '+E.length+'\nMittlere Stärke (1 bis 5): '+avg+'\nEinatmen erschwert oder pfeifend: '+insp+'×\nHäufigste Auslöser: '+trig+'\nHilft am häufigsten: '+help+'\n\nLetzte Einträge:\n'+last;
+}
+
+/* ---------- Praxis ---------- */
+const STATUS=[['offen','Noch nicht kontaktiert'],['angefragt','Angefragt, Antwort offen'],['keine','Keine Antwort'],['absage','Absage'],['warteliste','Auf der Warteliste'],['termin','Termin vereinbart']];
+const statusLabel=v=>(STATUS.find(s=>s[0]===v)||[,''])[1];
+const SCRIPT='Guten Tag, mein Name ist ______. Ich habe ein Rezept für Stimmtherapie wegen einer Stimmlippen-Dysfunktion (VCD): Diagnosegruppe ST1, Stimmtherapie 45 Minuten, 10 Einheiten, ein- bis zweimal pro Woche.\nHaben Sie einen freien Termin oder eine Warteliste? Kann ich auf die Absageliste, falls kurzfristig etwas frei wird? Wann darf ich wieder nachfragen? Bieten Sie auch Videotherapie an?';
+const WAYS=[
+  ['Arztpraxis einbeziehen','Frag bei der Ärztin, die das Rezept ausgestellt hat, ob sie Praxen kennt, die Stimmtherapie anbieten. HNO-Praxen und Phoniater kennen oft Therapeuten mit Schwerpunkt Stimme.'],
+  ['Krankenkasse fragen','Manche Kassen helfen bei der Suche nach Therapieplätzen. Ein Anruf bei der Servicenummer kostet wenig.'],
+  ['Videotherapie','Logopädie ist nach meinem Kenntnisstand teilweise auch als Videotherapie möglich. Dann zählt nicht mehr der Wohnort. Frag die Praxis und die Kasse, ob das für dein Rezept geht.'],
+  ['Suchradius und Verbände','Die Berufsverbände haben Suchfunktionen für Logopädie-Praxen. Suche mit Schwerpunkt „Stimme“ und weite den Radius aus.<br><a href="https://www.dbl-ev.de" target="_blank" rel="noopener">dbl-ev.de</a> · <a href="https://www.dbs-ev.de" target="_blank" rel="noopener">dbs-ev.de</a>'],
+  ['Kliniken und Ausbildungsstätten','Universitätskliniken mit Phoniatrie oder Logopädie-Schulen haben manchmal eigene Ambulanzen. Ob dort schneller etwas frei ist, kann ich nicht sagen. Nachfragen kostet nichts.'],
+  ['Warteliste und Absageliste','Lass dich überall auf die Warteliste setzen und frag nach einer Absageliste für kurzfristig frei werdende Termine. Frag alle zwei bis drei Wochen nach. Die App erinnert dich dazu.']
+];
+function renderRezept(){
+  const d=S.rezeptDate,el=$('rez-status');
+  if(!d){el.innerHTML='<p class="small muted">Trag das Datum ein, dann zeigt die App die übliche Frist bis zum Behandlungsbeginn.</p>';return;}
+  const due=addDays(d,28),left=daysBetween(todayIso(),due);
+  const note='<p class="small">Das ist die Regelfrist, soweit ich weiß: 28 Tage ab Ausstellung. Bitte bestätige sie bei der ausstellenden Praxis oder der Krankenkasse. Ob und wie sie sich verlängern lässt, klärt die Praxis.</p>';
+  if(left>=0) el.innerHTML='<div class="banner '+(left<=7?'warn':'ok')+'"><p><strong>Behandlungsbeginn bis '+fmtDay(due)+'</strong> (noch '+left+(left===1?' Tag':' Tage')+').</p></div>'+note;
+  else el.innerHTML='<div class="banner danger"><p><strong>Die Regelfrist ist am '+fmtDay(due)+' abgelaufen.</strong> Frag bei der ausstellenden Praxis, ob das Rezept noch gilt oder neu ausgestellt werden muss. Praxen lehnen veraltete Rezepte oft ab.</p></div>'+note;
+}
+function prxRank(p){
+  const t=todayIso();
+  if(p.status==='termin') return 0;
+  if(p.status==='warteliste') return 1;
+  if(p.next&&p.next<=t&&p.status!=='absage') return 2;
+  if(p.status==='angefragt'||p.status==='keine') return 3;
+  if(p.status==='offen') return 4;
+  return 5;
+}
+let prxDelArm=null;
+function renderPraxisList(){
+  const L=S.practices.slice().sort((a,b)=>prxRank(a)-prxRank(b)||b.created-a.created);
+  if(!L.length){$('prx-list').innerHTML='<li class="muted">Noch keine Praxis eingetragen. Füge oben die erste hinzu, auch die, bei denen du schon angerufen hast.</li>';return;}
+  const t=todayIso();
+  $('prx-list').innerHTML=L.map(p=>{
+    const due=p.next&&p.next<=t&&p.status!=='absage'&&p.status!=='termin';
+    const phone=p.phone?'<p>'+esc(p.phone)+' <a href="tel:'+esc(p.phone.replace(/[^\d+]/g,''))+'" class="small">anrufen</a></p>':'';
+    return '<li class="stack" style="gap:.6rem"><div class="row sb"><strong>'+esc(p.name)+'</strong>'+(due?'<span class="pill warn">Nachfassen fällig</span>':'')+'</div>'+phone+
+      (p.note?'<p class="small muted">'+esc(p.note)+'</p>':'')+
+      '<div class="field"><label for="st-'+p.id+'">Stand</label><select id="st-'+p.id+'" data-prx="'+p.id+'" data-f="status">'+STATUS.map(s=>'<option value="'+s[0]+'"'+(s[0]===p.status?' selected':'')+'>'+s[1]+'</option>').join('')+'</select></div>'+
+      '<p class="small muted">'+(p.last?'Zuletzt kontaktiert: '+fmtDay(p.last):'Noch nicht kontaktiert')+(p.next?' · Nachfassen am '+fmtDay(p.next):'')+'</p>'+
+      '<div class="row"><button class="btn secondary small" type="button" data-act="prx-today" data-id="'+p.id+'">Heute kontaktiert</button><button class="link d" type="button" data-act="prx-del" data-id="'+p.id+'">'+(prxDelArm===p.id?'Wirklich löschen?':'Löschen')+'</button></div></li>';
+  }).join('');
+}
+function renderPraxis(){
+  $('rez-date').value=S.rezeptDate||'';
+  renderRezept();
+  $('call-script').textContent=SCRIPT;
+  $('help-praxis').innerHTML=helpBlock('praxis','So nutzt du die Liste',
+    '<p>Trag jede Praxis ein, die du kontaktierst, und setze den Stand. „Heute kontaktiert“ merkt sich das Datum und setzt die Erinnerung zum Nachfassen auf 14 Tage später. Fällige Praxen rutschen in der Liste nach oben.</p>');
+  renderPraxisList();
+  $('ways').innerHTML=WAYS.map(w=>'<details class="card"><summary style="min-height:2.75rem;display:flex;align-items:center;cursor:pointer;font-weight:700">'+esc(w[0])+'</summary><p style="margin-top:.5rem">'+w[1]+'</p></details>').join('');
+}
+
+/* ---------- Mehr ---------- */
+function renderMehr(){
+  $('set-sound').checked=!!S.settings.sound;
+  $('set-vol').value=S.settings.vol;
+  $('set-vib').checked=!!S.settings.vib;
+  document.querySelectorAll('input[name=help]').forEach(r=>{r.checked=r.value===S.settings.help;});
+  $('scale-chips').innerHTML=[[1,'Normal'],[1.15,'Groß'],[1.3,'Sehr groß']].map(s=>'<button type="button" class="chip" data-act="scale" data-v="'+s[0]+'" aria-pressed="'+(S.settings.scale===s[0])+'">'+s[1]+'</button>').join('');
+  const w=$('storage-warn');
+  if(storageFail){w.hidden=false;w.textContent='Speichern im Browser ist gerade nicht möglich, zum Beispiel in einem privaten Fenster. Einträge gehen beim Schließen verloren. Erzeuge einen Sicherungstext.';}
+  else w.hidden=true;
+}
+function applyScale(){document.documentElement.style.setProperty('--scale',String(S.settings.scale));}
+
+/* ---------- Text-Dialog ---------- */
+let tbFocus=null;
+function openTextBox(title,text,hint){
+  tbFocus=document.activeElement;
+  $('tb-t').textContent=title;$('tb-area').value=text;$('tb-hint').textContent=hint||'Markiere den Text und kopiere ihn.';
+  $('tb').hidden=false;document.body.style.overflow='hidden';
+  $('tb-area').focus();$('tb-area').select();
+}
+function closeTextBox(){$('tb').hidden=true;if(!P.on) document.body.style.overflow='';try{if(tbFocus) tbFocus.focus();}catch(e){}}
+function copyText(text,title){
+  let done=false;
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(()=>toast('Kopiert.'),()=>openTextBox(title,text));
+      done=true;
+    }
+  }catch(e){}
+  if(!done) openTextBox(title,text);
+}
+
+/* ---------- Aktionen ---------- */
+const A={
+  'start-emergency':()=>openPlayer(emergencyPhases(),{mode:'emergency',title:'Hustenreiz-Hilfe'}),
+  'start-ex':b=>{const id=b.dataset.id;openPlayer(buildProgram([[id]]),{mode:'program',title:EX[id].name});},
+  'start-prog':b=>{const p=PROGRAMS.find(x=>x.id===b.dataset.id);openPlayer(buildProgram(p.items),{mode:'program',title:p.name});},
+  'help':b=>{S.help[b.dataset.id]=b.dataset.v;save();renderCurrent();},
+  'rh':b=>{
+    const k=b.dataset.k,d=Number(b.dataset.d);
+    let v=S.settings[k]+d;
+    if(k==='inS') v=Math.min(6,Math.max(2,v)); else v=Math.min(10,Math.max(3,v));
+    S.settings[k]=v;
+    if(S.settings.outS<S.settings.inS) S.settings.outS=S.settings.inS;
+    save();renderUeben();
+  },
+  'atem-min':b=>{S.settings.atemMin=Number(b.dataset.v);save();renderUeben();},
+  'chip':b=>{
+    const g=b.dataset.g,v=b.dataset.v;F.dirty=true;
+    if(g==='sev') F.sev=F.sev===Number(v)?0:Number(v);
+    else if(g==='dur') F.dur=F.dur===v?'':v;
+    else{const arr=F[g],i=arr.indexOf(v);if(i>=0) arr.splice(i,1); else arr.push(v);}
+    renderFormChips();
+    const again=document.querySelector('[data-act="chip"][data-g="'+g+'"][data-v="'+v.replace(/"/g,'\\"')+'"]');if(again) again.focus();
+  },
+  'add-trig':()=>{
+    const el=$('custom-trig'),v=el.value.trim();
+    if(!v) return;
+    if(TRIGGERS.concat(S.customTriggers).indexOf(v)<0){S.customTriggers.push(v);}
+    if(F.trig.indexOf(v)<0) F.trig.push(v);
+    el.value='';save();renderFormChips();
+  },
+  'del-entry':b=>{
+    const id=b.dataset.id;
+    if(delArm===id){S.diary=S.diary.filter(e=>e.id!==id);delArm=null;save();renderStats();renderDiaryList();toast('Gelöscht.');}
+    else{delArm=id;renderDiaryList();setTimeout(()=>{if(delArm===id){delArm=null;if(current==='tagebuch') renderDiaryList();}},4000);}
+  },
+  'copy-summary':()=>copyText(summaryText(),'Zusammenfassung'),
+  'copy-script':()=>copyText(SCRIPT,'Anruf-Vorlage'),
+  'prx-today':b=>{
+    const p=S.practices.find(x=>x.id===b.dataset.id);if(!p) return;
+    p.last=todayIso();p.next=addDays(p.last,14);
+    if(p.status==='offen') p.status='angefragt';
+    save();renderPraxisList();toast('Notiert. Nachfassen in 14 Tagen.');
+  },
+  'prx-del':b=>{
+    const id=b.dataset.id;
+    if(prxDelArm===id){S.practices=S.practices.filter(p=>p.id!==id);prxDelArm=null;save();renderPraxisList();toast('Gelöscht.');}
+    else{prxDelArm=id;renderPraxisList();setTimeout(()=>{if(prxDelArm===id){prxDelArm=null;if(current==='praxis') renderPraxisList();}},4000);}
+  },
+  'test-tone':()=>{audio();const s=S.settings.sound;S.settings.sound=true;cue('in');setTimeout(()=>cue('out'),500);S.settings.sound=s;},
+  'scale':b=>{S.settings.scale=Number(b.dataset.v);save();applyScale();renderMehr();},
+  'backup-make':()=>openTextBox('Sicherungstext',JSON.stringify(S),'Kopiere den ganzen Text und speichere ihn, zum Beispiel in einer Notiz.'),
+  'backup-restore':b=>{
+    const t=$('restore-text').value.trim();if(!t){toast('Füge zuerst den Sicherungstext ein.');return;}
+    if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Wirklich ersetzen?';setTimeout(()=>{b.dataset.arm='';b.textContent='Wiederherstellen';},4000);return;}
+    try{
+      const o=JSON.parse(t);
+      if(!o||typeof o!=='object'||!Array.isArray(o.diary)) throw new Error('x');
+      try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+      S=clone(DEF);Object.keys(S).forEach(k=>{if(k==='settings'&&o.settings) Object.assign(S.settings,o.settings); else if(o[k]!==undefined&&typeof o[k]===typeof S[k]) S[k]=o[k];});
+      save();applyScale();$('restore-text').value='';b.dataset.arm='';b.textContent='Wiederherstellen';renderMehr();toast('Wiederhergestellt.');
+    }catch(e){b.dataset.arm='';b.textContent='Wiederherstellen';toast('Der Text ist nicht gültig.');}
+  },
+  'show-intro':()=>{$('intro').hidden=false;document.body.style.overflow='hidden';},
+  'close-intro':()=>{$('intro').hidden=true;document.body.style.overflow='';S.introDone=true;save();},
+  'tb-copy':()=>{const a=$('tb-area');a.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}if(ok) toast('Kopiert.'); else toast('Bitte den markierten Text manuell kopieren.');},
+  'tb-close':closeTextBox,
+  'pl-close':closePlayer,
+  'em-better':()=>{toast('Gut. Trink in Ruhe einen Schluck Wasser.');closePlayer();},
+  'em-worse':()=>{
+    $('em-more').innerHTML='<div class="banner warn stack"><p>Wiederhole die Hilfe einmal in Ruhe. Räuspern und Husten verschlimmern es meist.</p><p><strong>Wird die Atemnot stärker, bleibt sie bestehen oder wirst du benommen, ruf die 112.</strong></p><button class="btn" type="button" data-act="em-again">Nochmal starten</button></div>';
+  },
+  'em-again':()=>{closePlayer();openPlayer(emergencyPhases(),{mode:'emergency',title:'Hustenreiz-Hilfe'});},
+  'em-diary':()=>{
+    closePlayer();
+    F={sev:0,dur:'',trig:[],helped:['Sniff-Technik'],dirty:false};
+    if(location.hash==='#tagebuch') renderCurrent(); else location.hash='#tagebuch';
+  }
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b) return;
+  const f=A[b.dataset.act];if(f){e.preventDefault();f(b,e);}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='set-sound'){S.settings.sound=t.checked;save();}
+  else if(t.id==='set-vol'){S.settings.vol=Number(t.value);save();}
+  else if(t.id==='set-vib'){S.settings.vib=t.checked;save();if(t.checked){try{navigator.vibrate&&navigator.vibrate(40);}catch(x){}}}
+  else if(t.name==='help'){S.settings.help=t.value;save();}
+  else if(t.id==='rez-date'){S.rezeptDate=t.value;save();renderRezept();}
+  else if(t.dataset&&t.dataset.prx){
+    const p=S.practices.find(x=>x.id===t.dataset.prx);if(!p) return;
+    p[t.dataset.f]=t.value;
+    if(t.value==='absage') p.next='';
+    if((t.value==='angefragt'||t.value==='keine'||t.value==='warteliste')&&!p.next){p.last=p.last||todayIso();p.next=addDays(todayIso(),14);}
+    save();renderPraxisList();
+    if(t.value==='termin') toast('Schön! Bring das Tagebuch zum Termin mit.');
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='f-when') F.dirty=true;});
+$('diary-form').addEventListener('submit',e=>{e.preventDefault();saveEntry();});
+$('custom-trig').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();A['add-trig']();}});
+$('prx-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('prx-name').value.trim();if(!name) return;
+  S.practices.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),name:name,phone:$('prx-phone').value.trim(),note:$('prx-note').value.trim(),status:'offen',last:'',next:'',created:Date.now()});
+  bump('praxis');save();
+  $('prx-name').value='';$('prx-phone').value='';$('prx-note').value='';
+  renderPraxisList();toast('Praxis hinzugefügt.');
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape') return;
+  if(!$('tb').hidden) closeTextBox();
+  else if(P.on&&!P.fin&&P.run){P.run=false;$('pl-pause').textContent='Weiter';}
+});
+
+/* ---------- Start ---------- */
+applyScale();
+if(!S.introDone){$('intro').hidden=false;document.body.style.overflow='hidden';}
+route();
+})();
+</script>
+
+<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+</script>
+</body>
+</html>
